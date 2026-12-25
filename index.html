@@ -961,15 +961,17 @@
       const h = opts.height || 180;
       const maxVal = Math.max(...items.map(i => i.value), opts.minMax || 1);
       const w = 560;
-      const padL = 36, padR = 14, padT = 18, padB = 34;
+      const padL = 52, padR = 14, padT = 18, padB = 34;
       const innerW = w - padL - padR;
       const innerH = h - padT - padB;
       const slot = innerW / items.length;
       const barW = Math.min(44, slot * 0.56);
       const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
         const y = padT + innerH * (1 - f);
+        const v = maxVal * f;
+        const lbl = opts.suffix === '%' ? Math.round(v) + '%' : (v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : Math.round(v));
         return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--card-border)" stroke-width="1"/>` +
-          `<text x="${padL-6}" y="${y+4}" font-size="12" text-anchor="end" fill="var(--muted-foreground)">${opts.suffix === '%' ? Math.round(maxVal*f)+'%' : Math.round(maxVal*f)}</text>`;
+          `<text x="${padL-8}" y="${y+4}" font-size="12" text-anchor="end" fill="var(--muted-foreground)">${lbl}</text>`;
       }).join('');
 
       const bars = items.map((it, idx) => {
