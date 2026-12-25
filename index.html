@@ -1433,7 +1433,7 @@
           <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
             <div class="text-xs text-[var(--muted-foreground)]">Taxable Income</div>
             <div class="text-lg font-bold font-mono">${fmtUSD(r.taxable)}</div>
-            <div class="text-xs text-[var(--muted-foreground)] font-mono">Marg. ${r.margRate}%</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Marg. ${Math.round(r.margRate * 100) / 100}%</div>
           </div>
         </div>
         ${svgBarChart([
