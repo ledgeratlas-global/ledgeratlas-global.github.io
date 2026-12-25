@@ -860,7 +860,7 @@
         total, net: gross - total,
         effFed: gross > 0 ? (res.tax / gross) * 100 : 0,
         effTotal: gross > 0 ? (total / gross) * 100 : 0,
-        margRate: margRow ? margRow.rate * 100 : 0
+        margRate: margRow ? Math.round(margRow.rate * 10000) / 100 : 0
       };
     }
 
