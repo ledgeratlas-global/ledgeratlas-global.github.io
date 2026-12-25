@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerAtlas — Global Accounting, Tax, Audit &amp; Financial Modeling Workbench</title>
+  <meta name="description" content="Interactive accounting web app for students and qualified members (ACCA, CPA, ICAEW, ICAP, ICAI, CIMA). Includes 2026/27 UK, US, Pakistan, and India tax calculators, global auditing tools, IFRS vs US GAAP reporting, DCF/WACC financial modeling, and exam practice." />
+  <link rel="canonical" href="https://ledgeratlas-global.github.io/" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ledgeratlas-global.github.io/" />
+  <meta property="og:title" content="LedgerAtlas — Global Accounting, Tax, Audit & Financial Modeling" />
+  <meta property="og:description" content="2026/27 UK, US, Pakistan & India tax calculators, ISA/PCAOB audit solvers, IFRS vs US GAAP reporting, DCF/WACC modeling, and ACCA/CPA/CA study hub." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="LedgerAtlas — Global Accounting, Tax & Audit Workbench" />
+  <meta name="twitter:description" content="Free interactive workbench for accounting students and professionals (ACCA, ICAEW, ICAP, ICAI, CPA, CIMA)." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ledgeratlas_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f4f6f9;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e5e9f0;
+      --border: #d5dce6;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #1e293b;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #0f766e;
+      --link: #1d4ed8;
+      --success: #059669;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0f766e;
+      --chart-3: #d97706;
+      --chart-4: #475569;
+      --chart-5: #0891b2;
+      --chart-6: #059669;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #111a2e;
+      --sidebar: #0d1526;
+      --card-border: #1e2b45;
+      --border: #253452;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #14b8a6;
+      --link: #60a5fa;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #14b8a6;
+      --chart-3: #f59e0b;
+      --chart-4: #94a3b8;
+      --chart-5: #22d3ee;
+      --chart-6: #10b981;
+    }
+    html, body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-active {
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .soft-primary { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+    .soft-success { background: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); }
+    .soft-warning { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+    .soft-error { background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); }
+    .soft-accent { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+    .soft-muted { background: color-mix(in srgb, var(--muted-foreground) 12%, transparent); color: var(--muted-foreground); }
+    .tab-pill-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+    .app-input {
+      width: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .app-select {
+      appearance: auto;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 0.625rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: color-mix(in srgb, var(--muted-foreground) 9%, transparent);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-surface {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+    }
+    .flashcard-inner {
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .table-clean th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted-foreground);
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-align: left;
+    }
+    .table-clean td {
+      font-size: 0.8125rem;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+    .table-clean tr:last-child td { border-bottom: none; }
+    .section-fade { animation: sectionIn 0.2s ease-out; }
+    @keyframes sectionIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      aside, #mobile-nav, #top-header, .no-print { display: none !important; }
+      main { padding: 0 !important; margin: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="flex min-w-0">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-[var(--border)] bg-[var(--sidebar)] sticky top-0 h-screen overflow-y-auto">
+      <div class="px-5 py-5 border-b border-[var(--card-border)] flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: var(--primary); color: var(--primary-foreground);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M8 7h8"/><path d="M8 11h6"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm tracking-tight text-[var(--foreground)]">LedgerAtlas</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Tax • Audit • IFRS • Model</div>
+        </div>
+      </div>
+
+      <div class="px-3 pt-4 pb-2">
+        <label for="qual-select-desktop" class="block px-2 mb-1.5 text-xs font-medium text-[var(--muted-foreground)]">Active Qualification</label>
+        <select id="qual-select-desktop" class="app-input app-select text-xs py-1.5" onchange="setQualification(this.value)">
+          <option value="ALL">All Qualifications</option>
+          <option value="ACCA">ACCA (Global)</option>
+          <option value="ICAP">ICAP / CA Pakistan</option>
+          <option value="ICAI">ICAI / CA India</option>
+          <option value="ICAEW">ICAEW (UK)</option>
+          <option value="CPA">CPA (US)</option>
+          <option value="CIMA">CIMA / CMA / CFA</option>
+        </select>
+      </div>
+
+      <nav class="flex-1 px-3 py-2 space-y-1" aria-label="Main navigation" id="desktop-nav"></nav>
+
+      <div class="p-4 border-t border-[var(--card-border)] space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--muted-foreground)]">Study Mastery</span>
+          <span id="sidebar-progress-text" class="font-mono font-semibold text-[var(--foreground)]">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--muted-foreground) 18%, transparent);">
+          <div id="sidebar-progress-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background: var(--primary);"></div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] pt-1">2026/27 Statutory Edition</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header id="top-header" class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: var(--primary); color: var(--primary-foreground);">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                <path d="M8 7h8"/><path d="M8 11h6"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div id="header-title" class="text-sm sm:text-base font-bold tracking-tight truncate">LedgerAtlas Workbench</div>
+              <div id="header-subtitle" class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">Global Accounting, Taxation (UK · US · PK · IN), Audit &amp; Financial Modeling</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" class="btn-ghost flex items-center justify-center p-1.5" aria-label="Toggle light or dark mode" title="Toggle theme">
+              <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <button id="open-search-btn" type="button" onclick="openGlobalSearch()" class="btn-ghost flex items-center gap-1.5 text-xs py-1.5 px-2.5" aria-label="Search standards, principles, and glossary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="hidden sm:inline">Quick Search</span>
+            </button>
+            <button id="reset-btn" type="button" onclick="openQuickCalcDrawer()" class="btn-primary flex items-center gap-1.5 text-xs py-1.5 px-3">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+              <span class="hidden sm:inline">VAT / Margin</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active View Content -->
+      <main id="app-main" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-10 space-y-5 min-w-0">
+        <!-- Rendered dynamically by JS -->
+      </main>
+
+      <!-- Footer -->
+      <footer class="border-t border-[var(--card-border)] px-4 sm:px-6 py-4 pb-24 lg:pb-6 text-xs text-[var(--muted-foreground)]">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div><strong class="text-[var(--foreground)]">LedgerAtlas</strong> · 2026/27 Edition (UK HMRC · US IRS · PK FBR · IN CBDT &amp; GST 2.0) · <a href="https://github.com/ledgeratlas-global/ledgeratlas-global.github.io" target="_blank" rel="noopener" class="underline hover:text-[var(--primary)]">GitHub</a></div>
+          <div>For education, exam prep &amp; estimation only. Verify filings against official tax authorities or a licensed practitioner.</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav id="mobile-nav" aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-1 py-1.5 flex items-center justify-around gap-0.5 overflow-x-auto no-scrollbar"></nav>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center p-4 pt-16" style="background: rgba(0,0,0,0.48);" onclick="if(event.target===this) closeGlobalSearch()">
+    <div class="card-surface w-full max-w-2xl overflow-hidden shadow-xl">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--card-border)]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[var(--muted-foreground)] shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="global-search-input" type="text" placeholder="Search IFRS, ISA, tax rules, principles, glossary (e.g. 'IFRS 16', '87A', 'materiality')..." class="w-full bg-transparent text-sm text-[var(--foreground)] focus:outline-none" oninput="runGlobalSearch(this.value)" />
+        <button type="button" onclick="closeGlobalSearch()" class="btn-ghost text-xs py-1 px-2">Esc</button>
+      </div>
+      <div id="global-search-results" class="max-h-96 overflow-y-auto divide-y divide-[var(--card-border)] p-2"></div>
+    </div>
+  </div>
+
+  <!-- Quick VAT / Margin Utility Drawer Modal -->
+  <div id="quick-calc-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.48);" onclick="if(event.target===this) closeQuickCalcDrawer()">
+    <div class="card-surface w-full max-w-md p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+        <div>
+          <h2 class="text-sm font-bold">Quick VAT / GST &amp; Margin Solver</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Instant gross/net tax &amp; markup vs margin calculator</p>
+        </div>
+        <button type="button" onclick="closeQuickCalcDrawer()" class="btn-ghost text-xs py-1 px-2">Close</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="qc-amount" class="block text-xs text-[var(--muted-foreground)] mb-1">Amount</label>
+            <input id="qc-amount" type="number" value="1000" min="0" step="any" class="app-input font-mono" oninput="computeQuickCalc()" />
+          </div>
+          <div>
+            <label for="qc-rate" class="block text-xs text-[var(--muted-foreground)] mb-1">Tax Rate (%)</label>
+            <select id="qc-rate" class="app-input app-select" onchange="computeQuickCalc()">
+              <option value="20">UK VAT — 20%</option>
+              <option value="5">UK / IN Reduced — 5%</option>
+              <option value="18" selected>PK / IN Std GST — 18%</option>
+              <option value="40">IN Luxury/Sin — 40%</option>
+              <option value="8.25">US Sample Sales Tax — 8.25%</option>
+              <option value="15">Custom — 15%</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">Add Tax (Net → Gross)</div>
+            <div id="qc-add-gross" class="text-base font-bold font-mono mt-0.5">1,180.00</div>
+            <div id="qc-add-tax" class="text-[var(--muted-foreground)] font-mono">Tax: 180.00</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">Strip Tax (Gross → Net)</div>
+            <div id="qc-strip-net" class="text-base font-bold font-mono mt-0.5">847.46</div>
+            <div id="qc-strip-tax" class="text-[var(--muted-foreground)] font-mono">Tax: 152.54</div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-2.5">
+          <div class="text-xs font-semibold">Cost / Price — Markup vs Margin</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="qc-cost" class="block text-xs text-[var(--muted-foreground)] mb-1">Unit Cost</label>
+              <input id="qc-cost" type="number" value="75" min="0" step="any" class="app-input font-mono" oninput="computeQuickCalc()" />
+            </div>
+            <div>
+              <label for="qc-price" class="block text-xs text-[var(--muted-foreground)] mb-1">Selling Price</label>
+              <input id="qc-price" type="number" value="100" min="0" step="any" class="app-input font-mono" oninput="computeQuickCalc()" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs p-2.5 rounded-lg soft-primary font-mono">
+            <span id="qc-markup">Markup: 33.3%</span>
+            <span id="qc-margin">Margin: 25.0%</span>
+            <span id="qc-profit">Profit: 25.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 right-4 z-50 px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg" style="background: var(--foreground); color: var(--background);"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const STORE_KEY = 'ledgeratlas_state_v1';
+    const defaultState = {
+      view: 'overview',
+      qualification: 'ALL',
+      taxTab: 'uk',
+      taxMode: 'individual', // 'individual' | 'corporate'
+      auditTab: 'materiality',
+      reportingTab: 'matrix',
+      modelingTab: 'dcf',
+      studyTab: 'roadmap',
+      principlesTab: 'concepts',
+      checkedSyllabus: {},
+      checkedAudit: {},
+      masteredCards: {},
+      quizStats: { answered: 0, correct: 0 },
+      journalEntries: [
+        { account: 'Right-of-Use Asset (Asset)', debit: 43295, credit: 0 },
+        { account: 'Lease Liability (Liability)', debit: 0, credit: 43295 }
+      ],
+      savedJournals: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    const state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    const fmt = (n, dec = 0) => Number(isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtINR = (n) => '₹' + Math.round(isFinite(n) ? n : 0).toLocaleString('en-IN');
+    const fmtPKR = (n) => 'PKR ' + Math.round(isFinite(n) ? n : 0).toLocaleString('en-US');
+    const fmtGBP = (n, d = 0) => '£' + fmt(n, d);
+    const fmtUSD = (n, d = 0) => '$' + fmt(n, d);
+    const pct = (n, d = 1) => (isFinite(n) ? n : 0).toFixed(d) + '%';
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    // =========================================================================
+    // NAVIGATION DEFINITIONS
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Home', fullLabel: 'Workbench Hub', sub: 'Global pulse, compliance deadlines & quick launchers', icon: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>' },
+      { id: 'tax', label: 'Tax', fullLabel: 'Taxation (UK·US·PK·IN)', sub: '2026/27 individual, corporate & VAT/GST solvers', icon: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+      { id: 'audit', label: 'Audit', fullLabel: 'Global Auditing', sub: 'ISA, PCAOB, ICAP & ICAI materiality, opinions & checklists', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>' },
+      { id: 'reporting', label: 'IFRS', fullLabel: 'Financial Reporting', sub: 'IFRS vs US GAAP vs Ind AS matrix & journal builder', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/>' },
+      { id: 'modeling', label: 'Model', fullLabel: 'Financial Modeling', sub: 'DCF valuation, WACC/CAPM, ratios, CVP & depreciation', icon: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>' },
+      { id: 'study', label: 'Study', fullLabel: 'Study & Exams', sub: 'ACCA, ICAEW, CPA, ICAP, ICAI roadmaps, quiz & flashcards', icon: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
+      { id: 'principles', label: 'Basics', fullLabel: 'Principles & Glossary', sub: 'Core accounting concepts, loan solver & A–Z glossary', icon: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>' },
+    ];
+
+    function renderNav() {
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+      dNav.innerHTML = NAV_ITEMS.map(item => `
+        <button type="button" id="nav-d-${item.id}" onclick="navigate('${item.id}')"
+          class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${state.view === item.id ? 'nav-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]'}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">${item.icon}</svg>
+          <span class="truncate">${item.fullLabel}</span>
+        </button>
+      `).join('');
+
+      mNav.innerHTML = NAV_ITEMS.map(item => `
+        <button type="button" id="nav-m-${item.id}" onclick="navigate('${item.id}')"
+          class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-lg min-w-[46px] text-xs transition-colors ${state.view === item.id ? 'text-[var(--primary)] font-semibold' : 'text-[var(--muted-foreground)]'}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${state.view === item.id ? '2.2' : '1.75'}" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('qual-select-desktop').value = state.qualification;
+      updateSidebarProgress();
+    }
+
+    function navigate(viewId, subTab) {
+      state.view = viewId;
+      if (subTab) {
+        if (viewId === 'tax') state.taxTab = subTab;
+        if (viewId === 'audit') state.auditTab = subTab;
+        if (viewId === 'reporting') state.reportingTab = subTab;
+        if (viewId === 'modeling') state.modelingTab = subTab;
+        if (viewId === 'study') state.studyTab = subTab;
+        if (viewId === 'principles') state.principlesTab = subTab;
+      }
+      saveState();
+      renderNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setQualification(q) {
+      state.qualification = q;
+      saveState();
+      if (state.view === 'study' || state.view === 'overview') renderView();
+      showToast(`Qualification focus: ${q === 'ALL' ? 'All Qualifications' : q}`);
+    }
+
+    // =========================================================================
+    // REFERENCE DATASETS
+    // =========================================================================
+    const COMPLIANCE_CALENDAR = [
+      { country: 'UK', authority: 'HMRC', deadline: '31 Jan', desc: 'Online Self Assessment filing & balancing payment (+ 1st Payment on Account)' },
+      { country: 'UK', authority: 'HMRC / CH', deadline: '9 mo after FYE', desc: 'Corporation Tax payment due (12 mo filing) & Companies House accounts' },
+      { country: 'US', authority: 'IRS', deadline: '15 Mar / 15 Apr', desc: 'S-Corp/Partnership (1065/1120-S) due Mar 15; Individual (1040) & C-Corp (1120) due Apr 15' },
+      { country: 'US', authority: 'IRS', deadline: 'Quarterly', desc: 'Estimated tax payments: Apr 15, Jun 15, Sep 15, Jan 15 (next year)' },
+      { country: 'PK', authority: 'FBR (IRIS)', deadline: '30 Sep', desc: 'Income tax returns for Salaried, AOP, Business & July–Dec year-end companies' },
+      { country: 'PK', authority: 'FBR / SECP', deadline: '31 Dec', desc: 'Corporate tax return for Jan–Jun FYE; monthly Sales Tax (GST) return due 15th/18th' },
+      { country: 'IN', authority: 'CBDT', deadline: '31 Jul / 31 Oct', desc: 'Non-audit ITR due Jul 31; Tax-audit & Corporate returns due Oct 31 (TP: Nov 30)' },
+      { country: 'IN', authority: 'GSTN', deadline: '11th / 20th mo', desc: 'GSTR-1 (outward supplies) by 11th; GSTR-3B summary & payment by 20th monthly' },
+    ];
+
+    const AUDIT_STANDARDS = [
+      { code: 'ISA 200', region: 'Global (IAASB)', title: 'Overall Objectives of the Independent Auditor', focus: 'Reasonable assurance, professional skepticism, professional judgment, and compliance with ethical requirements (IESBA Code).' },
+      { code: 'ISA 315 (Rev.)', region: 'Global (IAASB)', title: 'Identifying & Assessing Risks of Material Misstatement', focus: 'Understanding entity, environment, internal controls (ITGC & automated), inherent risk factors, and significant risks (e.g., revenue fraud).' },
+      { code: 'ISA 320 / AS 2105', region: 'Global / US PCAOB', title: 'Materiality in Planning & Performing an Audit', focus: 'Benchmarks: 5% PBT (profit-oriented), 0.5–1% Revenue, 1–2% Total Assets. Performance materiality typically 50–75% to reduce aggregation risk.' },
+      { code: 'ISA 330', region: 'Global (IAASB)', title: 'Auditor’s Responses to Assessed Risks', focus: 'Tests of controls vs substantive procedures (analytical procedures & tests of details). Mandatory response for fraud risks.' },
+      { code: 'ISA 500 / 505', region: 'Global (IAASB)', title: 'Audit Evidence & External Confirmations', focus: 'Reliability hierarchy: independent external > auditor-generated > documentary > oral. Bank & receivable confirmations under auditor control.' },
+      { code: 'ISA 540 (Rev.)', region: 'Global (IAASB)', title: 'Auditing Accounting Estimates & Disclosures', focus: 'ECL (IFRS 9), fair values, warranty provisions, deferred tax assets. Separate assessment of inherent risk & management bias.' },
+      { code: 'ISA 570 (Rev.)', region: 'Global (IAASB)', title: 'Going Concern', focus: 'Assess management’s 12-month+ forecast. Material uncertainty disclosed properly → Unmodified with separate section; missing → Qualified/Adverse.' },
+      { code: 'ISA 700 / 701', region: 'Global / UK FRC', title: 'Forming an Opinion & Key Audit Matters (KAM)', focus: 'KAMs required for listed entities (similar to PCAOB Critical Audit Matters — CAMs under AS 3101).' },
+      { code: 'ISA 705', region: 'Global (IAASB)', title: 'Modifications to the Opinion', focus: 'Material not pervasive: Qualified ("Except for"). Material & pervasive: Adverse (misstatement) or Disclaimer (scope limitation).' },
+      { code: 'AS 2201', region: 'US (PCAOB)', title: 'Integrated Audit of ICFR', focus: 'Mandatory for US accelerated filers (SOX 404(b)). Auditor opines on BOTH financial statements and Internal Control over Financial Reporting.' },
+      { code: 'SA 700 / CARO', region: 'India (ICAI)', title: 'Standards on Auditing & CARO 2020', focus: 'ICAI SAs converge closely with ISAs. CARO 2020 mandates additional company reporting on PPE, inventory, loans, statutory dues & fraud.' },
+      { code: 'ISA (PK) / Sec 249', region: 'Pakistan (ICAP)', title: 'Companies Act 2017 & ISAs Adopted in PK', focus: 'ICAP adopts IAASB ISAs alongside Companies Act 2017 Form 35A reporting & QCR (Quality Control Review) for audit firms.' },
+    ];
+
+    const AUDIT_CHECKLIST = [
+      { id: 'rev-1', area: 'Revenue (ISA 240/IFRS 15)', text: 'Rebut or address presumed fraud risk in revenue recognition (cutoff & fictitious sales).' },
+      { id: 'rev-2', area: 'Revenue (ISA 240/IFRS 15)', text: 'Test cutoff: trace last 5 sales invoices before year-end and first 5 after to GDN/shipping docs.' },
+      { id: 'ar-1', area: 'Receivables (ISA 505)', text: 'Send positive external confirmations for material & aged trade receivable balances.' },
+      { id: 'ar-2', area: 'Receivables (ISA 505)', text: 'Verify subsequent cash receipts & recalculate IFRS 9 Expected Credit Loss (ECL) aging matrix.' },
+      { id: 'inv-1', area: 'Inventory (ISA 501)', text: 'Attend physical inventory count; perform floor-to-sheet (completeness) and sheet-to-floor (existence) counts.' },
+      { id: 'inv-2', area: 'Inventory (ISA 501)', text: 'Test lower of cost and NRV (post year-end sales prices less selling costs) & check slow-moving stock.' },
+      { id: 'cash-1', area: 'Cash & Bank', text: 'Obtain direct bank confirmation letters covering balances, loans, covenants & pledged assets.' },
+      { id: 'cash-2', area: 'Cash & Bank', text: 'Re-perform bank reconciliation; vouch unpresented cheques & deposits in transit to post-period statements.' },
+      { id: 'ap-1', area: 'Payables & Completeness', text: 'Perform search for unrecorded liabilities via post year-end bank payments & unpaid supplier invoices.' },
+      { id: 'gc-1', area: 'Going Concern (ISA 570)', text: 'Stress-test cash flow forecast, debt covenant headroom & subsequent events up to signing date.' },
+    ];
+
+    const REPORTING_MATRIX = [
+      { topic: 'Revenue Recognition', std: 'IFRS 15 / ASC 606', ifrs: '5-step model; converged with US GAAP. Control transfers at point in time or over time.', usgaap: 'Largely converged (ASC 606); minor differences in licensing, collectibility & practical expedients.', indas: 'Ind AS 115 — fully converged with IFRS 15 (minor carve-out for penalties/interest).', frs102: '2026 Periodic Review aligns FRS 102 Sec 23 closely with IFRS 15 5-step model (from Jan 2026).' },
+      { topic: 'Leases (Lessee)', std: 'IFRS 16 / ASC 842', ifrs: 'Single lessee model: ROU Asset + Lease Liability for most leases (>12 mo & non-low value).', usgaap: 'Dual lessee model: Finance vs Operating lease on balance sheet (operating shows single straight-line expense).', indas: 'Ind AS 116 — converged with IFRS 16.', frs102: 'Updated Sec 20 brings on-balance-sheet lessee accounting from Jan 2026 (aligned to IFRS 16).' },
+      { topic: 'Inventory Costing', std: 'IAS 2 / ASC 330', ifrs: 'FIFO or Weighted Average. LIFO is prohibited. Lower of cost and NRV; reversals permitted.', usgaap: 'FIFO, Weighted Average, AND LIFO permitted. Lower of cost/NRV (FIFO/Avg) or Market (LIFO). No reversals.', indas: 'Ind AS 2 — LIFO prohibited, mirrors IAS 2.', frs102: 'Sec 13 — LIFO prohibited; lower of cost and estimated selling price less costs to complete/sell.' },
+      { topic: 'PPE Measurement', std: 'IAS 16 / ASC 360', ifrs: 'Cost model OR Revaluation model (surplus to OCI). Component depreciation required.', usgaap: 'Cost model only. Revaluation upward is prohibited.', indas: 'Ind AS 16 — Cost or Revaluation model permitted.', frs102: 'Sec 17 — Cost or Revaluation model permitted.' },
+      { topic: 'Development Costs (R&D)', std: 'IAS 38 / ASC 730', ifrs: 'Research expensed; Development MUST be capitalized when PIRATE criteria are met.', usgaap: 'Both research & development expensed as incurred (narrow exceptions for certain software/film).', indas: 'Ind AS 38 — matches IAS 38 capitalization rules.', frs102: 'Sec 18 — Policy choice to expense or capitalize eligible development costs.' },
+      { topic: 'Impairment Reversal', std: 'IAS 36 / ASC 360', ifrs: 'Mandatory reversal for non-goodwill assets if recoverable amount recovers. Goodwill NEVER reversed.', usgaap: 'Reversal of impairment losses is strictly prohibited for held-and-used long-lived assets & goodwill.', indas: 'Ind AS 36 — reversal allowed except goodwill.', frs102: 'Sec 27 — reversal allowed except goodwill.' },
+      { topic: 'Deferred Tax', std: 'IAS 12 / ASC 740', ifrs: 'Recognize DTA if probable future taxable profit exists. Enacted or substantively enacted rates.', usgaap: 'Recognize full DTA less Valuation Allowance (>50% more-likely-than-not). Enacted rates only.', indas: 'Ind AS 12 — aligned to IAS 12.', frs102: 'Sec 29 — timing differences "plus" approach (close to IFRS with minor exceptions).' },
+      { topic: 'Presentation (Income Stmt)', std: 'IFRS 18 (from 2027)', ifrs: 'IFRS 18 replaces IAS 1 (eff. Jan 2027): mandatory Operating, Investing, Financing subtotals & MPM disclosures.', usgaap: 'ASC 220; new DISE expense disaggregation rules for public entities.', indas: 'Ind AS 1 (Ind AS 118 alignment under review).', frs102: 'Sec 5 statutory UK Companies Act formats.' },
+    ];
+
+    const JOURNAL_PRESETS = {
+      lease: { name: 'IFRS 16 Lease Inception', lines: [
+        { account: 'Right-of-Use Asset (Asset)', debit: 43295, credit: 0 },
+        { account: 'Lease Liability (Liability)', debit: 0, credit: 43295 }
+      ]},
+      revenue: { name: 'Credit Sale + 20% VAT', lines: [
+        { account: 'Trade Receivables (Asset)', debit: 12000, credit: 0 },
+        { account: 'Revenue (Income)', debit: 0, credit: 10000 },
+        { account: 'VAT Output Control (Liability)', debit: 0, credit: 2000 }
+      ]},
+      depreciation: { name: 'Annual Depreciation', lines: [
+        { account: 'Depreciation Expense (Expense)', debit: 8500, credit: 0 },
+        { account: 'Accumulated Depreciation (Contra-Asset)', debit: 0, credit: 8500 }
+      ]},
+      deferred_tax: { name: 'Deferred Tax Liability', lines: [
+        { account: 'Income Tax Expense (Expense)', debit: 5000, credit: 0 },
+        { account: 'Deferred Tax Liability (Liability)', debit: 0, credit: 5000 }
+      ]},
+      bad_debt: { name: 'IFRS 9 ECL Allowance', lines: [
+        { account: 'Impairment Loss — Trade Rec. (Expense)', debit: 2400, credit: 0 },
+        { account: 'Loss Allowance (Contra-Asset)', debit: 0, credit: 2400 }
+      ]},
+      fx: { name: 'FX Revaluation Loss', lines: [
+        { account: 'FX Loss (Expense)', debit: 1750, credit: 0 },
+        { account: 'Trade Payables — USD (Liability)', debit: 0, credit: 1750 }
+      ]},
+    };
+
+    const SYLLABUS_DATA = {
+      ACCA: {
+        title: 'ACCA Qualification (Global)',
+        desc: '13 exams across 3 tiers plus Ethics & Professional Skills Module (EPSM) and 36 months PER.',
+        items: [
+          { id: 'acca-bt', name: 'BT — Business & Technology', tier: 'Applied Knowledge' },
+          { id: 'acca-ma', name: 'MA — Management Accounting', tier: 'Applied Knowledge' },
+          { id: 'acca-fa', name: 'FA — Financial Accounting', tier: 'Applied Knowledge' },
+          { id: 'acca-lw', name: 'LW — Corporate & Business Law', tier: 'Applied Skills' },
+          { id: 'acca-pm', name: 'PM — Performance Management', tier: 'Applied Skills' },
+          { id: 'acca-tx', name: 'TX — Taxation (UK / PK / etc.)', tier: 'Applied Skills' },
+          { id: 'acca-fr', name: 'FR — Financial Reporting (IFRS)', tier: 'Applied Skills' },
+          { id: 'acca-aa', name: 'AA — Audit & Assurance (ISAs)', tier: 'Applied Skills' },
+          { id: 'acca-fm', name: 'FM — Financial Management', tier: 'Applied Skills' },
+          { id: 'acca-sbl', name: 'SBL — Strategic Business Leader', tier: 'Strategic Professional' },
+          { id: 'acca-sbr', name: 'SBR — Strategic Business Reporting', tier: 'Strategic Professional' },
+          { id: 'acca-opt', name: '2 Options (AFM / APM / ATX / AAA)', tier: 'Strategic Professional' },
+        ]
+      },
+      ICAP: {
+        title: 'ICAP — CA Pakistan',
+        desc: 'PRC → CAF → CFAP → MSA with 3.5 years mandatory training contract.',
+        items: [
+          { id: 'icap-prc', name: 'PRC (5 Papers) — Accounting, Econ, QM, Law', tier: 'Foundation' },
+          { id: 'icap-caf1', name: 'CAF-1/5 — FAR I & II (IFRS)', tier: 'CAF' },
+          { id: 'icap-caf2', name: 'CAF-2 — Tax Practices (ITO 2001 & Sales Tax)', tier: 'CAF' },
+          { id: 'icap-caf3', name: 'CAF-3 — Cost & Management Accounting', tier: 'CAF' },
+          { id: 'icap-caf8', name: 'CAF-8 — Audit & Assurance', tier: 'CAF' },
+          { id: 'icap-cfap1', name: 'CFAP-1/4 — AAFR & Business Finance', tier: 'CFAP' },
+          { id: 'icap-cfap5', name: 'CFAP-5 — Tax Planning & Practices', tier: 'CFAP' },
+          { id: 'icap-cfap6', name: 'CFAP-6 — Audit, Assurance & Related Services', tier: 'CFAP' },
+          { id: 'icap-msa', name: 'MSA-1 & MSA-2 (Case Studies)', tier: 'Final' },
+        ]
+      },
+      ICAI: {
+        title: 'ICAI — CA India',
+        desc: 'Foundation → Intermediate → Articleship (2 yrs) → Final (New Scheme).',
+        items: [
+          { id: 'icai-fnd', name: 'Foundation — Accounting, Law, Maths, Econ', tier: 'Foundation' },
+          { id: 'icai-g1', name: 'Inter G1 — Adv Accounting, Corp Law, Tax (DT+GST)', tier: 'Intermediate' },
+          { id: 'icai-g2', name: 'Inter G2 — Costing, Auditing & Ethics, FM & SM', tier: 'Intermediate' },
+          { id: 'icai-fr', name: 'Final — Financial Reporting (Ind AS)', tier: 'Final' },
+          { id: 'icai-afm', name: 'Final — Advanced Financial Management', tier: 'Final' },
+          { id: 'icai-aud', name: 'Final — Advanced Auditing & Ethics', tier: 'Final' },
+          { id: 'icai-dt', name: 'Final — Direct Tax Laws & Intl Taxation', tier: 'Final' },
+          { id: 'icai-idt', name: 'Final — Indirect Tax Laws (GST & Customs)', tier: 'Final' },
+          { id: 'icai-ibs', name: 'Final — Integrated Business Solutions (Case)', tier: 'Final' },
+        ]
+      },
+      CPA: {
+        title: 'US CPA (AICPA Evolution)',
+        desc: '3 Core sections + 1 Discipline section (BAR, ISC, or TCP).',
+        items: [
+          { id: 'cpa-far', name: 'FAR — Financial Accounting & Reporting (US GAAP)', tier: 'Core' },
+          { id: 'cpa-aud', name: 'AUD — Auditing & Attestation (GAAS/PCAOB)', tier: 'Core' },
+          { id: 'cpa-reg', name: 'REG — Taxation & Regulation (IRC)', tier: 'Core' },
+          { id: 'cpa-bar', name: 'Discipline: BAR — Business Analysis & Reporting', tier: 'Discipline' },
+          { id: 'cpa-tcp', name: 'Discipline: TCP — Tax Compliance & Planning', tier: 'Discipline' },
+          { id: 'cpa-isc', name: 'Discipline: ISC — Information Systems & Controls', tier: 'Discipline' },
+        ]
+      },
+      ICAEW: {
+        title: 'ICAEW — ACA (UK)',
+        desc: 'Certificate, Professional & Advanced Levels (15 exams) + practical work experience.',
+        items: [
+          { id: 'icaew-cert', name: 'Certificate (6) — Accounting, Assurance, Tax, Law', tier: 'Certificate' },
+          { id: 'icaew-prof', name: 'Professional (6) — FAR, AA, TC, FM, BPT, BST', tier: 'Professional' },
+          { id: 'icaew-cr', name: 'Advanced — Corporate Reporting (IFRS / FRS 102)', tier: 'Advanced' },
+          { id: 'icaew-sbm', name: 'Advanced — Strategic Business Management', tier: 'Advanced' },
+          { id: 'icaew-case', name: 'Advanced — Case Study', tier: 'Advanced' },
+        ]
+      },
+      CIMA: {
+        title: 'CIMA / US CMA / CFA',
+        desc: 'Management accounting, corporate finance & institutional investment tracks.',
+        items: [
+          { id: 'cima-op', name: 'CIMA Operational (E1, P1, F1 + OCS)', tier: 'CIMA' },
+          { id: 'cima-mg', name: 'CIMA Management (E2, P2, F2 + MCS)', tier: 'CIMA' },
+          { id: 'cima-st', name: 'CIMA Strategic (E3, P3, F3 + SCS)', tier: 'CIMA' },
+          { id: 'cma-1', name: 'US CMA Part 1 — Financial Planning & Analytics', tier: 'CMA' },
+          { id: 'cma-2', name: 'US CMA Part 2 — Strategic Financial Management', tier: 'CMA' },
+          { id: 'cfa-1', name: 'CFA L1–L3 — Equity, Fixed Income, FSA, PM', tier: 'CFA' },
+        ]
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      { topic: 'UK Tax', q: 'In UK 2026/27, at what effective marginal Income Tax rate is income between £100,000 and £125,140 taxed in England & Wales?', options: ['40%', '45%', '60%', '50%'], ans: 2, exp: 'Because the £12,570 Personal Allowance tapers by £1 for every £2 of adjusted net income above £100,000, every £2 earned adds £1 of extra taxable income — creating an effective 60% marginal income tax rate until £125,140 (excluding 2% NIC).' },
+      { topic: 'US Tax', q: 'What is the 2026 US Federal Standard Deduction for a Single filer?', options: ['$14,600', '$15,750', '$16,100', '$16,600'], ans: 2, exp: 'For tax year 2026 (filed in early 2027), the US standard deduction is $16,100 (Single/MFS), $32,200 (Married Filing Jointly), and $24,150 (Head of Household).' },
+      { topic: 'Pakistan Tax', q: 'Under Pakistan FBR Tax Year 2027 (FY 2026–27), what is the minimum tax rate on turnover under Section 113 for most companies?', options: ['0.75%', '1.00%', '1.25%', '2.00%'], ans: 2, exp: 'Section 113 imposes a general minimum tax of 1.25% of turnover whenever normal tax computation is lower — even if the company reports an accounting or tax loss.' },
+      { topic: 'India Tax', q: 'Under India’s New Tax Regime for FY 2026–27, what is the maximum gross salary a resident individual can earn with NIL income tax (before cess)?', options: ['₹7,75,000', '₹10,00,000', '₹12,00,000', '₹12,75,000'], ans: 3, exp: 'A ₹75,000 standard deduction brings ₹12.75L gross salary down to ₹12.00L taxable income, where the Section 87A rebate (up to ₹60,000) zeroes out normal slab tax.' },
+      { topic: 'India GST', q: 'Following India’s GST 2.0 reform (Sept 2025), which two primary slabs cover most regular goods & services?', options: ['5% and 12%', '5% and 18%', '12% and 28%', '10% and 20%'], ans: 1, exp: 'The 12% and 28% slabs were largely subsumed into the two core slabs of 5% (merit) and 18% (standard), with 0% for essentials and 40% for luxury/sin goods.' },
+      { topic: 'Audit (ISA)', q: 'An auditor faces a material AND pervasive scope limitation (unable to obtain sufficient appropriate audit evidence). Which opinion is issued under ISA 705?', options: ['Qualified ("Except for")', 'Adverse', 'Disclaimer of Opinion', 'Unmodified with Emphasis of Matter'], ans: 2, exp: 'Under ISA 705: Material + Pervasive + Scope Limitation = Disclaimer of Opinion. (Material + Pervasive + Misstatement = Adverse Opinion.)' },
+      { topic: 'IFRS vs US GAAP', q: 'Which inventory costing method is allowed under US GAAP but strictly prohibited under IAS 2 (IFRS) and Ind AS 2?', options: ['FIFO', 'Weighted Average', 'Specific Identification', 'LIFO'], ans: 3, exp: 'LIFO (Last-In, First-Out) is prohibited under IFRS (IAS 2) and Ind AS 2 because it distorts inventory carrying values on the Balance Sheet, though it remains permitted under US GAAP (ASC 330).' },
+      { topic: 'Modeling', q: 'In a DCF model, if WACC increases while cash flows and terminal growth stay constant, what happens to Enterprise Value?', options: ['Increases', 'Decreases', 'Stays unchanged', 'Doubles'], ans: 1, exp: 'Higher WACC increases the discount factor denominator (1+WACC)^t and shrinks the Gordon Growth denominator (WACC - g), lowering both PV of FCFs and PV of Terminal Value.' },
+      { topic: 'UK Corp Tax', q: 'For a standalone UK company in 2026/27 with taxable profits of £150,000, what is the marginal effective tax rate on the next £1 earned?', options: ['19%', '25%', '26.5%', '22%'], ans: 2, exp: 'Between £50,000 and £250,000, UK Corporation Tax phases up from 19% to 25% via marginal relief (3/200 fraction), producing an effective marginal rate of 26.5% across that band.' },
+      { topic: 'Audit (ISA 320)', q: 'Why do auditors set Performance Materiality lower than Overall Materiality?', options: ['To reduce audit fees', 'To keep uncorrected & undetected misstatements aggregated below Overall Materiality', 'Because tax authorities require it', 'To eliminate audit risk completely'], ans: 1, exp: 'Performance materiality (usually 50%–75% of overall materiality) creates a buffer against the aggregation risk that individually immaterial misstatements combine to exceed overall materiality.' },
+    ];
+
+    const FLASHCARDS = [
+      { id: 'fc-1', topic: 'IFRS', front: 'What are the 5 steps of IFRS 15 Revenue Recognition?', back: '1. Identify the contract\n2. Identify performance obligations\n3. Determine transaction price\n4. Allocate price to obligations\n5. Recognize revenue when (or as) each obligation is satisfied.' },
+      { id: 'fc-2', topic: 'IFRS', front: 'IAS 36 Impairment: What is Recoverable Amount?', back: 'The HIGHER of:\n• Fair Value Less Costs of Disposal (FVLCD)\n• Value in Use (PV of future cash flows)\nImpairment occurs if Carrying Amount > Recoverable Amount.' },
+      { id: 'fc-3', topic: 'Audit', front: 'ISA 315 Financial Statement Assertions (Transactions & Balances)', back: 'Transactions: Occurrence, Completeness, Accuracy, Cutoff, Classification, Presentation.\nBalances: Existence, Rights & Obligations, Completeness, Accuracy/Valuation/Allocation, Classification, Presentation.' },
+      { id: 'fc-4', topic: 'Modeling', front: 'What is the Unlevered Free Cash Flow (FCFF) formula?', back: 'FCFF = EBIT × (1 − Tax Rate) + D&A − CapEx − ΔNet Working Capital.\nDiscounted at WACC to yield Enterprise Value (EV).' },
+      { id: 'fc-5', topic: 'Modeling', front: 'How do you move from Enterprise Value (EV) to Equity Value?', back: 'Equity Value = Enterprise Value − Total Debt − Preferred Stock − Minority Interest + Cash & Cash Equivalents.\n(i.e. EV − Net Debt − Non-controlling/Preferred claims).' },
+      { id: 'fc-6', topic: 'UK Tax', front: 'UK 2026/27 Dividend Tax Rates (above £500 allowance)', back: '• Basic Rate band: 10.75%\n• Higher Rate band: 35.75%\n• Additional Rate band: 39.35%\n(Updated effective 6 April 2026.)' },
+      { id: 'fc-7', topic: 'PK Tax', front: 'Pakistan TY 2027 Key Salaried Slab Changes', back: '• 20% (was 23%) for PKR 2.2M–3.2M\n• 25% (was 30%) for PKR 3.2M–4.1M\n• 29% (was 35%) for PKR 4.1M–5.6M\n• New 32% band for PKR 5.6M–7.0M\n• 35% now starts > PKR 7.0M; 9% surcharge abolished.' },
+      { id: 'fc-8', topic: 'Basics', front: 'Golden Rules of Accounting (Traditional & Modern)', back: 'Modern (DEAD CLIC):\n• Debit increases: Expenses, Assets, Dividends/Drawings\n• Credit increases: Liabilities, Income, Capital/Equity.' },
+    ];
+
+    const PRINCIPLES = [
+      { name: 'Accrual Basis', cat: 'Core', def: 'Record revenues when earned and expenses when incurred, regardless of when cash changes hands.', ex: 'Dec electricity bill paid in Jan is expensed in Dec via Accrued Expenses.' },
+      { name: 'Matching Principle', cat: 'Core', def: 'Recognize expenses in the same accounting period as the revenues they helped generate.', ex: 'COGS is recognized when inventory is sold, not when originally purchased.' },
+      { name: 'Going Concern', cat: 'Assumption', def: 'Assume the entity will continue operating for the foreseeable future (at least 12 months) unless forced to liquidate.', ex: 'Assets stay on historical/amortized cost rather than fire-sale liquidation value.' },
+      { name: 'Prudence (Conservatism)', cat: 'Qualitative', def: 'Exercise caution under uncertainty: do not overstate assets/income or understate liabilities/expenses.', ex: 'Record likely lawsuit losses (IAS 37); do not anticipate unrealized contingent gains.' },
+      { name: 'Substance Over Form', cat: 'Core', def: 'Transactions must be accounted for according to their economic reality, not merely their legal form.', ex: 'IFRS 16 capitalizes long-term leases as ROU assets even without legal title transfer.' },
+      { name: 'Materiality', cat: 'Threshold', def: 'Information is material if omitting, misstating, or obscuring it could influence primary users’ economic decisions.', ex: 'A $15 stapler is expensed immediately rather than depreciated over 5 years.' },
+      { name: 'Consistency', cat: 'Comparability', def: 'Apply the same accounting policies period-to-period so trends remain comparable (change only if better/required).', ex: 'Switching FIFO → Weighted Average requires IAS 8 disclosure & retrospective restatement.' },
+      { name: 'Business Entity Concept', cat: 'Assumption', def: 'Keep the business’s financial records strictly separate from the owners’ personal transactions.', ex: 'Owner’s personal vacation paid from company bank is Drawings, not Travel Expense.' },
+      { name: 'Historical Cost', cat: 'Measurement', def: 'Record assets at original purchase consideration (modified by fair value/impairment rules where applicable).', ex: 'Land bought for $100k stays at $100k under US GAAP even if market rises to $500k.' },
+      { name: 'Dual Aspect (Duality)', cat: 'Core', def: 'Every transaction has equal & opposite effects maintaining Assets = Liabilities + Equity.', ex: 'Borrowing $50k increases Cash (+$50k Asset) and Loan Payable (+$50k Liability).' },
+      { name: 'Monetary Unit', cat: 'Assumption', def: 'Record only items measurable reliably in a stable currency unit.', ex: 'Employee morale or brand loyalty (internally generated) is excluded from the Balance Sheet.' },
+      { name: 'Periodicity (Time Period)', cat: 'Assumption', def: 'Divide continuous business life into uniform reporting periods (monthly, quarterly, annual).', ex: 'Cut-off adjustments ensure Q4 revenue isn’t pushed into Q1.' },
+    ];
+
+    const GLOSSARY = [
+      { term: 'ACT (Alternative Corporate Tax)', region: 'PK', def: 'Pakistan Sec 113C: 17% of accounting income compared against normal corporate tax; higher applies.' },
+      { term: 'AMT (Alternative Minimum Tax)', region: 'US', def: 'Parallel US tax system ensuring high earners & large corporations (CAMT 15%) pay a minimum level of tax.' },
+      { term: 'AOP (Association of Persons)', region: 'PK / IN', def: 'Unincorporated partnership/entity taxed separately under progressive non-salaried slabs.' },
+      { term: 'CGST / SGST / IGST', region: 'IN', def: 'India’s dual GST: intra-state splits 50/50 into Central & State GST; inter-state uses Integrated GST.' },
+      { term: 'EBITDA', region: 'Global', def: 'Earnings Before Interest, Taxes, Depreciation & Amortization — proxy for operating cash flow.' },
+      { term: 'ECL (Expected Credit Loss)', region: 'IFRS', def: 'Forward-looking impairment model under IFRS 9 requiring loss allowance from Day 1.' },
+      { term: 'FICA', region: 'US', def: 'US payroll tax: 6.2% Social Security (up to wage base) + 1.45% Medicare (matched by employer).' },
+      { term: 'FRS 102', region: 'UK', def: 'Financial Reporting Standard for UK & Irish non-listed entities (aligned to IFRS 15/16 from Jan 2026).' },
+      { term: 'HMRC', region: 'UK', def: 'His Majesty’s Revenue and Customs — UK tax authority administering Income Tax, NIC, CT, and VAT.' },
+      { term: 'Ind AS', region: 'IN', def: 'Indian Accounting Standards converged with IFRS with minor statutory carve-outs.' },
+      { term: 'IRIS', region: 'PK', def: 'FBR’s online portal for filing income tax returns, wealth statements & withholding statements in Pakistan.' },
+      { term: 'KAM / CAM', region: 'Audit', def: 'Key Audit Matters (ISA 701) / Critical Audit Matters (PCAOB AS 3101) — most significant audit areas.' },
+      { term: 'MAT (Minimum Alternate Tax)', region: 'IN', def: 'Tax on book profits for Indian companies not opting for 115BAA/115BAB (reduced to 14% via Finance Act 2026).' },
+      { term: 'NIC (National Insurance)', region: 'UK', def: 'UK social security payroll tax: Employee Class 1 (8%/2%) & Employer Class 1 (15% over £5,000).' },
+      { term: 'ROCE', region: 'Modeling', def: 'Return on Capital Employed = EBIT ÷ (Total Assets − Current Liabilities). Key capital efficiency ratio.' },
+      { term: 'Section 87A Rebate', region: 'IN', def: 'Resident individual rebate bringing tax to nil up to ₹12L taxable (New) or ₹5L taxable (Old).' },
+      { term: 'SOX 404', region: 'US', def: 'Sarbanes-Oxley requirement for management & auditors to assess Internal Control over Financial Reporting.' },
+      { term: 'WACC', region: 'Modeling', def: 'Weighted Average Cost of Capital: blended after-tax cost of debt & equity used to discount FCFF.' },
+    ];
+
+    // =========================================================================
+    // TAX CALCULATION ENGINES (2026/27 STATUTORY RATES)
+    // =========================================================================
+    function calcProgressive(income, slabs) {
+      let tax = 0;
+      const rows = [];
+      for (const s of slabs) {
+        if (income <= s.min) {
+          rows.push({ label: s.label, rate: s.rate, taxable: 0, tax: 0 });
+          continue;
+        }
+        const upper = s.max ?? Infinity;
+        const slice = Math.max(0, Math.min(income, upper) - s.min);
+        const sliceTax = slice * s.rate;
+        tax += sliceTax;
+        rows.push({ label: s.label, rate: s.rate, taxable: slice, tax: sliceTax });
+      }
+      return { tax, rows };
+    }
+
+    function computeUK(salary, dividends = 0, pensionPct = 0) {
+      const pension = salary * (pensionPct / 100);
+      const adjSalary = Math.max(0, salary - pension);
+      const totalIncome = adjSalary + dividends;
+
+      // Personal allowance taper £1 for every £2 over £100k
+      let pa = 12570;
+      if (totalIncome > 100000) {
+        pa = Math.max(0, 12570 - (totalIncome - 100000) / 2);
+      }
+      const salaryTaxable = Math.max(0, adjSalary - pa);
+      const remainingPA = Math.max(0, pa - adjSalary);
+      const divAfterPA = Math.max(0, dividends - remainingPA);
+
+      // Income tax on non-savings salary (England/Wales/NI 2026/27)
+      const basicBand = 37700;
+      const higherTop = 125140;
+      const itSlabs = [
+        { label: `Basic Rate (20%)`, min: 0, max: basicBand, rate: 0.20 },
+        { label: `Higher Rate (40%)`, min: basicBand, max: Math.max(basicBand, higherTop - pa), rate: 0.40 },
+        { label: `Additional Rate (45%)`, min: Math.max(basicBand, higherTop - pa), max: Infinity, rate: 0.45 },
+      ];
+      const it = calcProgressive(salaryTaxable, itSlabs);
+
+      // Dividend tax 2026/27: £500 allowance, then 10.75%, 35.75%, 39.35%
+      let divTax = 0;
+      const divAllow = Math.min(divAfterPA, 500);
+      const divTaxable = Math.max(0, divAfterPA - divAllow);
+      let cursor = salaryTaxable;
+      const dBands = [
+        { max: basicBand, rate: 0.1075 },
+        { max: Math.max(basicBand, higherTop - pa), rate: 0.3575 },
+        { max: Infinity, rate: 0.3935 },
+      ];
+      let divRem = divTaxable;
+      for (const b of dBands) {
+        if (divRem <= 0) break;
+        const room = Math.max(0, b.max - cursor);
+        if (room <= 0) continue;
+        const take = Math.min(divRem, room);
+        divTax += take * b.rate;
+        divRem -= take;
+        cursor += take;
+      }
+
+      // Employee Class 1 NIC (8% £12,570–£50,270, 2% over £50,270)
+      let empNIC = 0;
+      if (adjSalary > 12570) empNIC += (Math.min(adjSalary, 50270) - 12570) * 0.08;
+      if (adjSalary > 50270) empNIC += (adjSalary - 50270) * 0.02;
+
+      // Employer Class 1 NIC (15% over £5,000 Secondary Threshold)
+      const erNIC = adjSalary > 5000 ? (adjSalary - 5000) * 0.15 : 0;
+
+      const totalTax = it.tax + divTax + empNIC;
+      const net = totalIncome - totalTax;
+      const effRate = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0;
+
+      // Marginal rate check
+      let margRate = 0;
+      if (totalIncome > 125140) margRate = 47;
+      else if (totalIncome > 100000) margRate = 62; // 40% + 20% PA taper + 2% NIC
+      else if (totalIncome > 50270) margRate = 42;
+      else if (totalIncome > 12570) margRate = 28;
+
+      return { pa, pension, adjSalary, itTax: it.tax, itRows: it.rows, divTax, empNIC, erNIC, totalTax, net, totalIncome, effRate, margRate };
+    }
+
+    function computeUKCorp(profit, assoc = 1) {
+      const n = Math.max(1, Math.round(assoc));
+      const low = 50000 / n, high = 250000 / n;
+      let tax = 0, band = '';
+      if (profit <= low) {
+        tax = profit * 0.19; band = 'Small Profits Rate (19%)';
+      } else if (profit >= high) {
+        tax = profit * 0.25; band = 'Main Rate (25%)';
+      } else {
+        const marginalRelief = (high - profit) * (3 / 200);
+        tax = profit * 0.25 - marginalRelief;
+        band = 'Marginal Relief Band (19%→25%, 26.5% marginal)';
+      }
+      return { profit, tax, effRate: profit > 0 ? (tax / profit) * 100 : 0, band, low, high, net: profit - tax };
+    }
+
+    function computeUS(gross, status = 'single', deductionOverride = null) {
+      const stdMap = { single: 16100, mfj: 32200, hoh: 24150 };
+      const stdDed = deductionOverride !== null && deductionOverride > 0 ? deductionOverride : stdMap[status];
+      const taxable = Math.max(0, gross - stdDed);
+      const brackets = {
+        single: [
+          { label: '10%', min: 0, max: 12400, rate: 0.10 },
+          { label: '12%', min: 12400, max: 50400, rate: 0.12 },
+          { label: '22%', min: 50400, max: 105700, rate: 0.22 },
+          { label: '24%', min: 105700, max: 201775, rate: 0.24 },
+          { label: '32%', min: 201775, max: 256225, rate: 0.32 },
+          { label: '35%', min: 256225, max: 640600, rate: 0.35 },
+          { label: '37%', min: 640600, max: Infinity, rate: 0.37 },
+        ],
+        mfj: [
+          { label: '10%', min: 0, max: 24800, rate: 0.10 },
+          { label: '12%', min: 24800, max: 100800, rate: 0.12 },
+          { label: '22%', min: 100800, max: 211400, rate: 0.22 },
+          { label: '24%', min: 211400, max: 403550, rate: 0.24 },
+          { label: '32%', min: 403550, max: 512450, rate: 0.32 },
+          { label: '35%', min: 512450, max: 768700, rate: 0.35 },
+          { label: '37%', min: 768700, max: Infinity, rate: 0.37 },
+        ],
+        hoh: [
+          { label: '10%', min: 0, max: 17700, rate: 0.10 },
+          { label: '12%', min: 17700, max: 67450, rate: 0.12 },
+          { label: '22%', min: 67450, max: 105700, rate: 0.22 },
+          { label: '24%', min: 105700, max: 201750, rate: 0.24 },
+          { label: '32%', min: 201750, max: 256200, rate: 0.32 },
+          { label: '35%', min: 256200, max: 640600, rate: 0.35 },
+          { label: '37%', min: 640600, max: Infinity, rate: 0.37 },
+        ],
+      };
+      const res = calcProgressive(taxable, brackets[status]);
+      // FICA estimate (6.2% SS capped ~$184,500 est + 1.45% Medicare + 0.9% add'l > $200k/$250k)
+      const ssCap = 184500;
+      const ss = Math.min(gross, ssCap) * 0.062;
+      const med = gross * 0.0145;
+      const addMedThresh = status === 'mfj' ? 250000 : 200000;
+      const addMed = Math.max(0, gross - addMedThresh) * 0.009;
+      const fica = ss + med + addMed;
+      const total = res.tax + fica;
+      const margRow = [...res.rows].reverse().find(r => r.taxable > 0);
+      return {
+        stdDed, taxable, fedTax: res.tax, rows: res.rows, fica, ss, med: med + addMed,
+        total, net: gross - total,
+        effFed: gross > 0 ? (res.tax / gross) * 100 : 0,
+        effTotal: gross > 0 ? (total / gross) * 100 : 0,
+        margRate: margRow ? margRow.rate * 100 : 0
+      };
+    }
+
+    function computePK(income, type = 'salaried') {
+      let slabs;
+      if (type === 'salaried') {
+        slabs = [
+          { label: 'Up to 600k (0%)', min: 0, max: 600000, rate: 0 },
+          { label: '600k–1.2M (1%)', min: 600000, max: 1200000, rate: 0.01 },
+          { label: '1.2M–2.2M (11%)', min: 1200000, max: 2200000, rate: 0.11 },
+          { label: '2.2M–3.2M (20%)', min: 2200000, max: 3200000, rate: 0.20 },
+          { label: '3.2M–4.1M (25%)', min: 3200000, max: 4100000, rate: 0.25 },
+          { label: '4.1M–5.6M (29%)', min: 4100000, max: 5600000, rate: 0.29 },
+          { label: '5.6M–7.0M (32%)', min: 5600000, max: 7000000, rate: 0.32 },
+          { label: 'Above 7.0M (35%)', min: 7000000, max: Infinity, rate: 0.35 },
+        ];
+      } else {
+        const topRate = type === 'prof_aop' ? 0.40 : 0.45;
+        slabs = [
+          { label: 'Up to 600k (0%)', min: 0, max: 600000, rate: 0 },
+          { label: '600k–1.2M (15%)', min: 600000, max: 1200000, rate: 0.15 },
+          { label: '1.2M–1.6M (20%)', min: 1200000, max: 1600000, rate: 0.20 },
+          { label: '1.6M–3.2M (30%)', min: 1600000, max: 3200000, rate: 0.30 },
+          { label: '3.2M–5.6M (40%)', min: 3200000, max: 5600000, rate: 0.40 },
+          { label: `Above 5.6M (${Math.round(topRate*100)}%)`, min: 5600000, max: Infinity, rate: topRate },
+        ];
+      }
+      const res = calcProgressive(income, slabs);
+      // Salaried surcharge abolished in Budget 2026-27; non-salaried/AOP = 10% if > 10M
+      const surcharge = (type !== 'salaried' && income > 10000000) ? res.tax * 0.10 : 0;
+      const total = res.tax + surcharge;
+      const margRow = [...res.rows].reverse().find(r => r.taxable > 0);
+      return {
+        income, baseTax: res.tax, surcharge, total, rows: res.rows,
+        net: income - total, monthlyTax: total / 12, monthlyNet: (income - total) / 12,
+        effRate: income > 0 ? (total / income) * 100 : 0,
+        margRate: margRow ? margRow.rate * 100 : 0
+      };
+    }
+
+    function computeIndiaRegime(gross, isSalaried, oldDeductions = 0) {
+      // NEW REGIME (FY 2026-27 default)
+      const newStd = isSalaried ? 75000 : 0;
+      const newTaxable = Math.max(0, gross - newStd);
+      const newSlabs = [
+        { label: '0 – 4L (0%)', min: 0, max: 400000, rate: 0 },
+        { label: '4L – 8L (5%)', min: 400000, max: 800000, rate: 0.05 },
+        { label: '8L – 12L (10%)', min: 800000, max: 1200000, rate: 0.10 },
+        { label: '12L – 16L (15%)', min: 1200000, max: 1600000, rate: 0.15 },
+        { label: '16L – 20L (20%)', min: 1600000, max: 2000000, rate: 0.20 },
+        { label: '20L – 24L (25%)', min: 2000000, max: 2400000, rate: 0.25 },
+        { label: 'Above 24L (30%)', min: 2400000, max: Infinity, rate: 0.30 },
+      ];
+      const nr = calcProgressive(newTaxable, newSlabs);
+      let newRebate = 0;
+      if (newTaxable <= 1200000) {
+        newRebate = Math.min(nr.tax, 60000);
+      } else {
+        // Marginal relief just above ₹12L
+        const excess = newTaxable - 1200000;
+        if (nr.tax > excess) newRebate = nr.tax - excess;
+      }
+      const newAfterRebate = Math.max(0, nr.tax - newRebate);
+      const newSurRate = newTaxable > 20000000 ? 0.25 : newTaxable > 10000000 ? 0.15 : newTaxable > 5000000 ? 0.10 : 0;
+      const newSur = newAfterRebate * newSurRate;
+      const newCess = (newAfterRebate + newSur) * 0.04;
+      const newTotal = newAfterRebate + newSur + newCess;
+
+      // OLD REGIME (<60 yrs)
+      const oldStd = isSalaried ? 50000 : 0;
+      const oldTaxable = Math.max(0, gross - oldStd - Math.max(0, oldDeductions));
+      const oldSlabs = [
+        { label: '0 – 2.5L (0%)', min: 0, max: 250000, rate: 0 },
+        { label: '2.5L – 5L (5%)', min: 250000, max: 500000, rate: 0.05 },
+        { label: '5L – 10L (20%)', min: 500000, max: 1000000, rate: 0.20 },
+        { label: 'Above 10L (30%)', min: 1000000, max: Infinity, rate: 0.30 },
+      ];
+      const or = calcProgressive(oldTaxable, oldSlabs);
+      const oldRebate = oldTaxable <= 500000 ? Math.min(or.tax, 12500) : 0;
+      const oldAfterRebate = Math.max(0, or.tax - oldRebate);
+      const oldSurRate = oldTaxable > 50000000 ? 0.37 : oldTaxable > 20000000 ? 0.25 : oldTaxable > 10000000 ? 0.15 : oldTaxable > 5000000 ? 0.10 : 0;
+      const oldSur = oldAfterRebate * oldSurRate;
+      const oldCess = (oldAfterRebate + oldSur) * 0.04;
+      const oldTotal = oldAfterRebate + oldSur + oldCess;
+
+      return {
+        newReg: { std: newStd, taxable: newTaxable, slabTax: nr.tax, rebate: newRebate, surcharge: newSur, cess: newCess, total: newTotal, rows: nr.rows, eff: gross > 0 ? newTotal / gross * 100 : 0 },
+        oldReg: { std: oldStd, ded: oldDeductions, taxable: oldTaxable, slabTax: or.tax, rebate: oldRebate, surcharge: oldSur, cess: oldCess, total: oldTotal, rows: or.rows, eff: gross > 0 ? oldTotal / gross * 100 : 0 },
+        winner: newTotal <= oldTotal ? 'new' : 'old',
+        savings: Math.abs(newTotal - oldTotal)
+      };
+    }
+
+    // =========================================================================
+    // SVG CHART HELPERS (Semantic Theme Tokens Only, >= 12px Text)
+    // =========================================================================
+    function svgBarChart(items, opts = {}) {
+      const h = opts.height || 180;
+      const maxVal = Math.max(...items.map(i => i.value), opts.minMax || 1);
+      const w = 560;
+      const padL = 36, padR = 14, padT = 18, padB = 34;
+      const innerW = w - padL - padR;
+      const innerH = h - padT - padB;
+      const slot = innerW / items.length;
+      const barW = Math.min(44, slot * 0.56);
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
+        const y = padT + innerH * (1 - f);
+        return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--card-border)" stroke-width="1"/>` +
+          `<text x="${padL-6}" y="${y+4}" font-size="12" text-anchor="end" fill="var(--muted-foreground)">${opts.suffix === '%' ? Math.round(maxVal*f)+'%' : Math.round(maxVal*f)}</text>`;
+      }).join('');
+
+      const bars = items.map((it, idx) => {
+        const bh = Math.max(2, (it.value / maxVal) * innerH);
+        const x = padL + slot * idx + (slot - barW) / 2;
+        const y = padT + innerH - bh;
+        const color = it.color || `var(--chart-${(idx % 6) + 1})`;
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${color}"/>` +
+          `<text x="${x + barW/2}" y="${y - 5}" font-size="12" font-weight="600" text-anchor="middle" fill="var(--foreground)">${it.display || Math.round(it.value)}</text>` +
+          `<text x="${x + barW/2}" y="${h - 10}" font-size="12" text-anchor="middle" fill="var(--muted-foreground)">${esc(it.label)}</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="${esc(opts.aria || 'Bar chart')}">${gridLines}${bars}</svg>`;
+    }
+
+    function svgGroupedRatesChart() {
+      const data = [
+        { c: 'UK', corp: 25, top: 45, vat: 20 },
+        { c: 'US', corp: 21, top: 37, vat: 8 },
+        { c: 'PK', corp: 29, top: 35, vat: 18 },
+        { c: 'IN', corp: 22, top: 30, vat: 18 },
+      ];
+      const w = 560, h = 195, padL = 38, padR = 14, padT = 22, padB = 34;
+      const innerW = w - padL - padR, innerH = h - padT - padB;
+      const maxVal = 50;
+      const slot = innerW / data.length;
+      const bw = 22;
+      const grids = [0, 10, 20, 30, 40, 50].map(v => {
+        const y = padT + innerH * (1 - v / maxVal);
+        return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--card-border)" stroke-width="1"/>` +
+          `<text x="${padL-6}" y="${y+4}" font-size="12" text-anchor="end" fill="var(--muted-foreground)">${v}%</text>`;
+      }).join('');
+      const groups = data.map((d, i) => {
+        const gx = padL + slot * i + slot / 2;
+        const xs = [gx - bw * 1.5 - 3, gx - bw * 0.5, gx + bw * 0.5 + 3];
+        const arr = [
+          { v: d.corp, col: 'var(--chart-1)', x: xs[0] },
+          { v: d.top, col: 'var(--chart-2)', x: xs[1] },
+          { v: d.vat, col: 'var(--chart-3)', x: xs[2] },
+        ];
+        return arr.map(b => {
+          const bh = (b.v / maxVal) * innerH;
+          const y = padT + innerH - bh;
+          return `<rect x="${b.x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${b.col}"/>` +
+            `<text x="${b.x + bw/2}" y="${y - 4}" font-size="12" text-anchor="middle" fill="var(--muted-foreground)">${b.v}</text>`;
+        }).join('') + `<text x="${gx}" y="${h - 10}" font-size="12" font-weight="600" text-anchor="middle" fill="var(--foreground)">${d.c}</text>`;
+      }).join('');
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="2026/27 Headline tax rates comparison">${grids}${groups}</svg>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-[var(--muted-foreground)]">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1)"></span>Std Corporate (IN 115BAA 22%)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-2)"></span>Top Individual Slab (ex-surcharge)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-3)"></span>VAT / GST (US sample avg ~8%)</span>
+        </div>`;
+    }
+
+    // =========================================================================
+    // MAIN VIEW ROUTER
+    // =========================================================================
+    function renderView() {
+      const meta = NAV_ITEMS.find(n => n.id === state.view) || NAV_ITEMS[0];
+      document.getElementById('header-title').textContent = meta.fullLabel;
+      document.getElementById('header-subtitle').textContent = meta.sub;
+      const main = document.getElementById('app-main');
+      main.className = 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-10 space-y-5 min-w-0 section-fade';
+
+      if (state.view === 'overview') renderOverview(main);
+      else if (state.view === 'tax') renderTax(main);
+      else if (state.view === 'audit') renderAudit(main);
+      else if (state.view === 'reporting') renderReporting(main);
+      else if (state.view === 'modeling') renderModeling(main);
+      else if (state.view === 'study') renderStudy(main);
+      else if (state.view === 'principles') renderPrinciples(main);
+    }
+
+    // =========================================================================
+    // 1. OVERVIEW / HUB
+    // =========================================================================
+    function renderOverview(el) {
+      const doneSyl = Object.values(state.checkedSyllabus).filter(Boolean).length;
+      const totalSyl = Object.values(SYLLABUS_DATA).reduce((s, g) => s + g.items.length, 0);
+      const doneAudit = Object.values(state.checkedAudit).filter(Boolean).length;
+
+      el.innerHTML = `
+        <section class="card-surface p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 rounded-full soft-primary">2026/27 Global Accounting &amp; Tax Workbench</div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">Tax, Audit, IFRS &amp; Financial Modeling in One Place.</h1>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">Built for accounting students and qualified members (ACCA, ICAEW, ICAP, ICAI, CPA, CIMA/CMA). Solve real UK, US, Pakistan, and India tax computations, plan ISA/PCAOB audits, build balanced journals, and model DCF valuations instantly.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="navigate('tax','uk')" class="btn-primary">Open Tax Solvers</button>
+              <button type="button" onclick="navigate('modeling','dcf')" class="btn-ghost">Run DCF Valuation</button>
+              <button type="button" onclick="navigate('study','quiz')" class="btn-ghost">Practice Exam Quiz</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0 lg:w-72">
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Tax Engines</div>
+              <div class="text-xl font-bold font-mono mt-0.5">4</div>
+              <div class="text-xs text-[var(--muted-foreground)]">UK · US · PK · IN</div>
+            </div>
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Quiz Accuracy</div>
+              <div class="text-xl font-bold font-mono mt-0.5">${state.quizStats.answered ? Math.round(state.quizStats.correct / state.quizStats.answered * 100) + '%' : '—'}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${state.quizStats.correct}/${state.quizStats.answered} answered</div>
+            </div>
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Syllabus Done</div>
+              <div class="text-xl font-bold font-mono mt-0.5">${doneSyl}/${totalSyl}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Across 6 bodies</div>
+            </div>
+            <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Audit Steps</div>
+              <div class="text-xl font-bold font-mono mt-0.5">${doneAudit}/${AUDIT_CHECKLIST.length}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Active checklist</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4-Country Pulse -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          ${[
+            { tab: 'uk', flag: 'UK', title: 'United Kingdom (HMRC)', year: '2026/27', kpis: [['Personal Allowance', '£12,570'], ['Corp Tax', '19%–25%'], ['VAT (Thr. £90k)', '20%']] },
+            { tab: 'us', flag: 'US', title: 'United States (IRS)', year: 'Tax Year 2026', kpis: [['Std Ded. (Single)', '$16,100'], ['Federal Corp', '21% flat'], ['Top Individual', '37%']] },
+            { tab: 'pk', flag: 'PK', title: 'Pakistan (FBR)', year: 'TY 2027 / FY 26–27', kpis: [['Salaried Exempt', 'PKR 600k'], ['Corp Std / Small', '29% / 20%'], ['Standard GST', '18%']] },
+            { tab: 'in', flag: 'IN', title: 'India (CBDT & GSTN)', year: 'FY 2026–27', kpis: [['87A Tax-Free (Sal.)', '₹12.75L'], ['Corp (115BAA)', '22%'], ['GST 2.0 Core', '5% & 18%']] },
+          ].map(c => `
+            <button type="button" onclick="navigate('tax','${c.tab}')" class="card-surface p-4 text-left hover:border-[var(--primary)] transition-colors cursor-pointer space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2 py-0.5 rounded soft-primary">${c.flag}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${c.year}</span>
+              </div>
+              <div class="text-sm font-bold text-[var(--foreground)]">${c.title}</div>
+              <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+                ${c.kpis.map(([k, v]) => `<div class="flex items-center justify-between text-xs"><span class="text-[var(--muted-foreground)]">${k}</span><span class="font-mono font-semibold text-[var(--foreground)]">${v}</span></div>`).join('')}
+              </div>
+            </button>
+          `).join('')}
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <!-- Headline Rates Chart -->
+          <div class="card-surface p-5 lg:col-span-3 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">Cross-Border Headline Tax Rates (2026/27)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Quick visual comparison for international structuring &amp; exam context</p>
+            </div>
+            ${svgGroupedRatesChart()}
+          </div>
+
+          <!-- Quick Launchers -->
+          <div class="card-surface p-5 lg:col-span-2 space-y-3">
+            <h2 class="text-sm font-bold">Core Accounting Tools</h2>
+            <div class="divide-y divide-[var(--card-border)]">
+              ${[
+                ['audit', 'materiality', 'ISA 320 Materiality & Opinion Solver', 'Overall, performance & trivial thresholds'],
+                ['reporting', 'journal', 'Double-Entry Journal Builder', 'Presets for IFRS 16, IFRS 15, ECL, Deferred Tax'],
+                ['reporting', 'matrix', 'IFRS vs US GAAP vs Ind AS Matrix', '8 major standard differences side-by-side'],
+                ['modeling', 'dcf', '5-Year DCF Valuation & Sensitivity', 'Live FCFF table, EV, equity & WACC grid'],
+                ['modeling', 'cvp', 'Financial Ratios & Break-Even (CVP)', 'Liquidity, ROCE, CCC & margin of safety'],
+                ['study', 'cards', 'Flashcards & Exam Quiz Bank', 'Quick revision across tax, audit & reporting'],
+              ].map(([v, t, title, desc]) => `
+                <button type="button" onclick="navigate('${v}','${t}')" class="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:text-[var(--primary)] transition-colors cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${title}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] truncate">${desc}</div>
+                  </div>
+                  <span class="text-xs text-[var(--muted-foreground)] shrink-0">→</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Compliance Calendar -->
+        <section class="card-surface p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Global Statutory Compliance Calendar</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Key recurring filing &amp; payment deadlines across HMRC, IRS, FBR &amp; CBDT/GSTN</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full table-clean">
+              <thead><tr><th>Region</th><th>Authority</th><th>Key Deadline</th><th>Obligation</th></tr></thead>
+              <tbody>
+                ${COMPLIANCE_CALENDAR.map(r => `
+                  <tr>
+                    <td><span class="font-bold text-xs px-1.5 py-0.5 rounded soft-muted">${r.country}</span></td>
+                    <td class="font-medium whitespace-nowrap">${r.authority}</td>
+                    <td class="font-mono whitespace-nowrap text-[var(--primary)] font-semibold">${r.deadline}</td>
+                    <td class="text-[var(--muted-foreground)]">${r.desc}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 2. TAXATION ENGINE (UK / US / PK / IN / COMPARE)
+    // =========================================================================
+    function renderTax(el) {
+      const tabs = [
+        { id: 'uk', label: 'UK · HMRC 2026/27' },
+        { id: 'us', label: 'US · IRS 2026' },
+        { id: 'pk', label: 'Pakistan · FBR TY 27' },
+        { id: 'in', label: 'India · FY 2026–27' },
+        { id: 'compare', label: 'Compare All 4' },
+      ];
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${tabs.map(t => `
+              <button type="button" id="tax-tab-${t.id}" onclick="state.taxTab='${t.id}'; saveState(); renderTax(document.getElementById('app-main'))"
+                class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer ${state.taxTab === t.id ? 'tab-pill-active' : 'card-surface text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${t.label}</button>
+            `).join('')}
+          </div>
+          ${state.taxTab !== 'compare' ? `
+            <div class="flex items-center gap-1 p-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">
+              <button type="button" onclick="state.taxMode='individual'; saveState(); renderTax(document.getElementById('app-main'))" class="px-2.5 py-1 rounded-md cursor-pointer ${state.taxMode==='individual'?'tab-pill-active':'text-[var(--muted-foreground)]'}">Individual</button>
+              <button type="button" onclick="state.taxMode='corporate'; saveState(); renderTax(document.getElementById('app-main'))" class="px-2.5 py-1 rounded-md cursor-pointer ${state.taxMode==='corporate'?'tab-pill-active':'text-[var(--muted-foreground)]'}">Corporate &amp; VAT/GST</button>
+            </div>
+          ` : ''}
+        </div>
+        <div id="tax-body" class="space-y-4"></div>
+      `;
+      const body = document.getElementById('tax-body');
+      if (state.taxTab === 'uk') renderTaxUK(body);
+      else if (state.taxTab === 'us') renderTaxUS(body);
+      else if (state.taxTab === 'pk') renderTaxPK(body);
+      else if (state.taxTab === 'in') renderTaxIN(body);
+      else renderTaxCompare(body);
+    }
+
+    function renderTaxUK(body) {
+      if (state.taxMode === 'corporate') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h1 class="text-base font-bold">UK Corporation Tax (2026/27)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Small profits 19%, Marginal Relief (£50k–£250k), Main rate 25%.</p>
+              </div>
+              <div>
+                <label for="uk-ct-profit" class="block text-xs text-[var(--muted-foreground)] mb-1">Augmented Taxable Profits (£)</label>
+                <input id="uk-ct-profit" type="number" value="150000" min="0" step="1000" class="app-input font-mono" oninput="updateUKCorp()" />
+              </div>
+              <div>
+                <label for="uk-ct-assoc" class="block text-xs text-[var(--muted-foreground)] mb-1">Associated Companies (incl. this company)</label>
+                <input id="uk-ct-assoc" type="number" value="1" min="1" max="20" class="app-input font-mono" oninput="updateUKCorp()" />
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-1">
+                <div class="font-semibold">Key UK VAT &amp; Payroll Facts</div>
+                <div class="text-[var(--muted-foreground)]">• Standard VAT: <strong class="text-[var(--foreground)]">20%</strong> (Reg threshold <strong class="text-[var(--foreground)]">£90,000</strong>)</div>
+                <div class="text-[var(--muted-foreground)]">• Employer NIC: <strong class="text-[var(--foreground)]">15%</strong> above £5,000/yr</div>
+                <div class="text-[var(--muted-foreground)]">• Employment Allowance: <strong class="text-[var(--foreground)]">£10,500</strong></div>
+              </div>
+            </div>
+            <div class="card-surface p-5 lg:col-span-2" id="uk-ct-out"></div>
+          </div>`;
+        updateUKCorp();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-surface p-5 space-y-4">
+            <div>
+              <h1 class="text-base font-bold">UK Income Tax, NIC &amp; Dividends</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">England, Wales &amp; NI · Tax Year 2026/27 (6 Apr 2026 – 5 Apr 2027)</p>
+            </div>
+            <div>
+              <label for="uk-sal" class="block text-xs text-[var(--muted-foreground)] mb-1">Annual Gross Salary (£)</label>
+              <input id="uk-sal" type="number" value="65000" min="0" step="500" class="app-input font-mono" oninput="updateUK()" />
+            </div>
+            <div>
+              <label for="uk-div" class="block text-xs text-[var(--muted-foreground)] mb-1">Dividend Income (£)</label>
+              <input id="uk-div" type="number" value="5000" min="0" step="500" class="app-input font-mono" oninput="updateUK()" />
+            </div>
+            <div>
+              <label for="uk-pen" class="block text-xs text-[var(--muted-foreground)] mb-1">Salary Sacrifice Pension: <span id="uk-pen-lbl" class="font-mono font-semibold text-[var(--foreground)]">5%</span></label>
+              <input id="uk-pen" type="range" min="0" max="40" value="5" class="w-full accent-[var(--primary)]" oninput="document.getElementById('uk-pen-lbl').textContent=this.value+'%'; updateUK()" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[35000, 65000, 110000, 160000].map(v => `<button type="button" onclick="document.getElementById('uk-sal').value=${v}; updateUK()" class="btn-ghost text-xs py-1 px-2">£${v/1000}k</button>`).join('')}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-3">
+              2026/27 Dividend rates above £500 allowance: <span class="font-mono text-[var(--foreground)]">10.75% / 35.75% / 39.35%</span>. Scottish non-savings bands differ.
+            </div>
+          </div>
+          <div class="card-surface p-5 lg:col-span-2 space-y-4" id="uk-out"></div>
+        </div>
+      `;
+      updateUK();
+    }
+
+    function updateUK() {
+      const sal = +document.getElementById('uk-sal').value || 0;
+      const div = +document.getElementById('uk-div').value || 0;
+      const pen = +document.getElementById('uk-pen').value || 0;
+      const r = computeUK(sal, div, pen);
+      const alertBox = r.totalIncome > 100000 && r.totalIncome < 125140
+        ? `<div class="p-3 rounded-lg soft-warning text-xs"><strong>60% Personal Allowance Taper Trap:</strong> Adjusted income exceeds £100k, reducing your Personal Allowance from £12,570 to <strong>${fmtGBP(r.pa)}</strong>. Extra pension sacrifice can reclaim this.</div>` : '';
+      document.getElementById('uk-out').innerHTML = `
+        ${alertBox}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Take-Home / yr</div>
+            <div class="text-lg font-bold font-mono text-[var(--success)]">${fmtGBP(r.net)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">${fmtGBP(r.net/12)}/mo</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Total Tax + NIC</div>
+            <div class="text-lg font-bold font-mono">${fmtGBP(r.totalTax)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Eff. ${pct(r.effRate)}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Personal Allow.</div>
+            <div class="text-lg font-bold font-mono">${fmtGBP(r.pa)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Marg. ${r.margRate}%</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Employer NIC</div>
+            <div class="text-lg font-bold font-mono">${fmtGBP(r.erNIC)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">15% > £5k</div>
+          </div>
+        </div>
+        ${svgBarChart([
+          { label: 'Income Tax', value: r.itTax, display: fmtGBP(r.itTax), color: 'var(--chart-1)' },
+          { label: 'Employee NIC', value: r.empNIC, display: fmtGBP(r.empNIC), color: 'var(--chart-2)' },
+          { label: 'Dividend Tax', value: r.divTax, display: fmtGBP(r.divTax), color: 'var(--chart-3)' },
+          { label: 'Pension Sav.', value: r.pension, display: fmtGBP(r.pension), color: 'var(--chart-4)' },
+          { label: 'Net Pay', value: r.net, display: fmtGBP(r.net), color: 'var(--success)' },
+        ], { height: 170, aria: 'UK tax and net pay breakdown' })}
+        <div class="overflow-x-auto">
+          <table class="w-full table-clean">
+            <thead><tr><th>Income Tax Band</th><th>Rate</th><th>Taxable Slice</th><th>Tax</th></tr></thead>
+            <tbody>
+              ${r.itRows.map(x => `<tr><td>${x.label}</td><td class="font-mono">${Math.round(x.rate*100)}%</td><td class="font-mono">${fmtGBP(x.taxable)}</td><td class="font-mono font-semibold">${fmtGBP(x.tax)}</td></tr>`).join('')}
+              <tr><td>Dividend Tax (above £500)</td><td class="font-mono">10.75–39.35%</td><td class="font-mono">${fmtGBP(div)}</td><td class="font-mono font-semibold">${fmtGBP(r.divTax)}</td></tr>
+              <tr><td>Employee Class 1 NIC</td><td class="font-mono">8% / 2%</td><td class="font-mono">${fmtGBP(Math.max(0, r.adjSalary-12570))}</td><td class="font-mono font-semibold">${fmtGBP(r.empNIC)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateUKCorp() {
+      const p = +document.getElementById('uk-ct-profit').value || 0;
+      const a = +document.getElementById('uk-ct-assoc').value || 1;
+      const r = computeUKCorp(p, a);
+      document.getElementById('uk-ct-out').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full soft-primary">${r.band}</span>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono">Adjusted limits: ${fmtGBP(r.low)} – ${fmtGBP(r.high)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Corporation Tax Payable</div>
+              <div class="text-2xl font-bold font-mono">${fmtGBP(r.tax)}</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Effective CT Rate</div>
+              <div class="text-2xl font-bold font-mono">${pct(r.effRate, 2)}</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Post-Tax Profit</div>
+              <div class="text-2xl font-bold font-mono text-[var(--success)]">${fmtGBP(r.net)}</div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] leading-relaxed">
+            <strong>Exam Formula (CTA / ACCA ATX):</strong> Main rate tax = 25% × Augmented Profits. If profits fall between Lower Limit (£50k ÷ N) and Upper Limit (£250k ÷ N), subtract Marginal Relief = <span class="font-mono text-[var(--foreground)]">(Upper Limit − Augmented Profits) × (3 / 200)</span>.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaxUS(body) {
+      if (state.taxMode === 'corporate') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h1 class="text-base font-bold">US C-Corp Federal Tax (2026)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Flat 21% federal rate (TCJA permanent under OBBBA). State tax extra.</p>
+              </div>
+              <div>
+                <label for="us-c-profit" class="block text-xs text-[var(--muted-foreground)] mb-1">Federal Taxable Income ($)</label>
+                <input id="us-c-profit" type="number" value="250000" min="0" step="5000" class="app-input font-mono" oninput="updateUSCorp()" />
+              </div>
+              <div>
+                <label for="us-c-state" class="block text-xs text-[var(--muted-foreground)] mb-1">State Corp Tax Rate (%)</label>
+                <input id="us-c-state" type="number" value="6.5" min="0" max="15" step="0.1" class="app-input font-mono" oninput="updateUSCorp()" />
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Note: S-Corps (Form 1120-S) &amp; Partnerships (1065) are pass-through entities; owners report K-1 income on Form 1040 (often eligible for Sec 199A QBI deduction).</div>
+            </div>
+            <div class="card-surface p-5 lg:col-span-2" id="us-ct-out"></div>
+          </div>`;
+        updateUSCorp();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-surface p-5 space-y-4">
+            <div>
+              <h1 class="text-base font-bold">US Federal Income Tax &amp; FICA (2026)</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">IRS 2026 inflation-adjusted brackets (returns due April 2027)</p>
+            </div>
+            <div>
+              <label for="us-status" class="block text-xs text-[var(--muted-foreground)] mb-1">Filing Status</label>
+              <select id="us-status" class="app-input app-select" onchange="updateUS()">
+                <option value="single">Single (Std Ded. $16,100)</option>
+                <option value="mfj">Married Filing Jointly (Std Ded. $32,200)</option>
+                <option value="hoh">Head of Household (Std Ded. $24,150)</option>
+              </select>
+            </div>
+            <div>
+              <label for="us-gross" class="block text-xs text-[var(--muted-foreground)] mb-1">Annual Gross Income ($)</label>
+              <input id="us-gross" type="number" value="110000" min="0" step="1000" class="app-input font-mono" oninput="updateUS()" />
+            </div>
+            <div>
+              <label for="us-itemized" class="block text-xs text-[var(--muted-foreground)] mb-1">Itemized Deduction Override (0 = use Std)</label>
+              <input id="us-itemized" type="number" value="0" min="0" step="500" class="app-input font-mono" oninput="updateUS()" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[55000, 110000, 190000, 320000].map(v => `<button type="button" onclick="document.getElementById('us-gross').value=${v}; updateUS()" class="btn-ghost text-xs py-1 px-2">$${v/1000}k</button>`).join('')}
+            </div>
+          </div>
+          <div class="card-surface p-5 lg:col-span-2 space-y-4" id="us-out"></div>
+        </div>`;
+      updateUS();
+    }
+
+    function updateUS() {
+      const status = document.getElementById('us-status').value;
+      const gross = +document.getElementById('us-gross').value || 0;
+      const item = +document.getElementById('us-itemized').value || 0;
+      const r = computeUS(gross, status, item > 0 ? item : null);
+      document.getElementById('us-out').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Take-Home / yr</div>
+            <div class="text-lg font-bold font-mono text-[var(--success)]">${fmtUSD(r.net)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">${fmtUSD(r.net/12)}/mo</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Federal Tax</div>
+            <div class="text-lg font-bold font-mono">${fmtUSD(r.fedTax)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Eff. ${pct(r.effFed)}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">FICA Est.</div>
+            <div class="text-lg font-bold font-mono">${fmtUSD(r.fica)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">SS + Medicare</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Taxable Income</div>
+            <div class="text-lg font-bold font-mono">${fmtUSD(r.taxable)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Marg. ${r.margRate}%</div>
+          </div>
+        </div>
+        ${svgBarChart([
+          { label: 'Federal Tax', value: r.fedTax, display: fmtUSD(r.fedTax), color: 'var(--chart-1)' },
+          { label: 'Social Sec.', value: r.ss, display: fmtUSD(r.ss), color: 'var(--chart-2)' },
+          { label: 'Medicare', value: r.med, display: fmtUSD(r.med), color: 'var(--chart-3)' },
+          { label: 'Net Pay', value: r.net, display: fmtUSD(r.net), color: 'var(--success)' },
+        ], { height: 165, aria: 'US federal tax breakdown' })}
+        <div class="overflow-x-auto">
+          <table class="w-full table-clean">
+            <thead><tr><th>2026 Bracket</th><th>Taxable Slice</th><th>Tax</th></tr></thead>
+            <tbody>${r.rows.map(x => `<tr><td class="font-medium">${x.label}</td><td class="font-mono">${fmtUSD(x.taxable)}</td><td class="font-mono font-semibold">${fmtUSD(x.tax)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function updateUSCorp() {
+      const p = +document.getElementById('us-c-profit').value || 0;
+      const sr = +document.getElementById('us-c-state').value || 0;
+      const fed = p * 0.21;
+      const st = Math.max(0, p) * (sr / 100);
+      const total = fed + st;
+      document.getElementById('us-ct-out').innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Federal Tax (21%)</div>
+              <div class="text-2xl font-bold font-mono">${fmtUSD(fed)}</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Est. State Tax (${sr}%)</div>
+              <div class="text-2xl font-bold font-mono">${fmtUSD(st)}</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">After-Tax Profit</div>
+              <div class="text-2xl font-bold font-mono text-[var(--success)]">${fmtUSD(p - total)}</div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            Combined effective rate: <strong class="text-[var(--foreground)] font-mono">${pct(p > 0 ? total/p*100 : 0, 2)}</strong>. Note: state taxes are generally deductible for federal taxable income (simplified here before federal deductibility adjustment). Large corporations (>$1B avg AFSI) may also face 15% Corporate AMT (CAMT).
+          </div>
+        </div>`;
+    }
+
+    function renderTaxPK(body) {
+      if (state.taxMode === 'corporate') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h1 class="text-base font-bold">Pakistan Corporate Tax (TY 2027)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Finance Act 2026 · FBR Income Tax Ordinance, 2001</p>
+              </div>
+              <div>
+                <label for="pk-ct-type" class="block text-xs text-[var(--muted-foreground)] mb-1">Entity Category</label>
+                <select id="pk-ct-type" class="app-input app-select" onchange="updatePKCorp()">
+                  <option value="0.29">Standard / Pvt Ltd Company (29%)</option>
+                  <option value="0.20">Small Company — Sec 2(59AB) (20%)</option>
+                  <option value="0.42">Banking Company (42%)</option>
+                </select>
+              </div>
+              <div>
+                <label for="pk-ct-turn" class="block text-xs text-[var(--muted-foreground)] mb-1">Annual Turnover (PKR)</label>
+                <input id="pk-ct-turn" type="number" value="150000000" min="0" step="1000000" class="app-input font-mono" oninput="updatePKCorp()" />
+              </div>
+              <div>
+                <label for="pk-ct-prof" class="block text-xs text-[var(--muted-foreground)] mb-1">Taxable Profit (PKR)</label>
+                <input id="pk-ct-prof" type="number" value="20000000" min="0" step="500000" class="app-input font-mono" oninput="updatePKCorp()" />
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Standard Sales Tax (GST): <strong class="text-[var(--foreground)]">18%</strong>. Minimum tax under Sec 113: <strong class="text-[var(--foreground)]">1.25%</strong> of turnover. Super tax: <strong class="text-[var(--foreground)]">8%</strong> if income &gt; PKR 500M (non-bank).</div>
+            </div>
+            <div class="card-surface p-5 lg:col-span-2" id="pk-ct-out"></div>
+          </div>`;
+        updatePKCorp();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-surface p-5 space-y-4">
+            <div>
+              <h1 class="text-base font-bold">Pakistan Income Tax (FBR TY 2027)</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Updated FY 2026–27 slabs · 9% salaried surcharge abolished</p>
+            </div>
+            <div>
+              <label for="pk-type" class="block text-xs text-[var(--muted-foreground)] mb-1">Taxpayer Type</label>
+              <select id="pk-type" class="app-input app-select" onchange="updatePK()">
+                <option value="salaried">Salaried Individual (Sec 149)</option>
+                <option value="nonsalaried">Non-Salaried / Business / AOP</option>
+                <option value="prof_aop">Professional Firm AOP (40% cap)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pk-freq" class="block text-xs text-[var(--muted-foreground)] mb-1">Input Frequency</label>
+              <select id="pk-freq" class="app-input app-select" onchange="updatePK()">
+                <option value="monthly">Monthly Salary / Income</option>
+                <option value="annual">Annual Taxable Income</option>
+              </select>
+            </div>
+            <div>
+              <label for="pk-inc" class="block text-xs text-[var(--muted-foreground)] mb-1">Amount (PKR)</label>
+              <input id="pk-inc" type="number" value="350000" min="0" step="10000" class="app-input font-mono" oninput="updatePK()" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[100000, 250000, 450000, 750000].map(v => `<button type="button" onclick="document.getElementById('pk-freq').value='monthly'; document.getElementById('pk-inc').value=${v}; updatePK()" class="btn-ghost text-xs py-1 px-2">${v/1000}k/mo</button>`).join('')}
+            </div>
+          </div>
+          <div class="card-surface p-5 lg:col-span-2 space-y-4" id="pk-out"></div>
+        </div>`;
+      updatePK();
+    }
+
+    function updatePK() {
+      const type = document.getElementById('pk-type').value;
+      const freq = document.getElementById('pk-freq').value;
+      const raw = +document.getElementById('pk-inc').value || 0;
+      const annual = freq === 'monthly' ? raw * 12 : raw;
+      const r = computePK(annual, type);
+      document.getElementById('pk-out').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Monthly Take-Home</div>
+            <div class="text-base font-bold font-mono text-[var(--success)]">${fmtPKR(r.monthlyNet)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Yr: ${fmt(r.net)}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Monthly Tax</div>
+            <div class="text-base font-bold font-mono">${fmtPKR(r.monthlyTax)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Yr: ${fmt(r.total)}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Effective Rate</div>
+            <div class="text-base font-bold font-mono">${pct(r.effRate)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">Marg. ${r.margRate}%</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="text-xs text-[var(--muted-foreground)]">Surcharge</div>
+            <div class="text-base font-bold font-mono">${r.surcharge ? fmt(r.surcharge) : 'PKR 0'}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${type === 'salaried' ? 'Abolished FY27' : '10% > 10M'}</div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full table-clean">
+            <thead><tr><th>FBR TY 2027 Slab</th><th>Slice (PKR)</th><th>Tax (PKR)</th></tr></thead>
+            <tbody>${r.rows.map(x => `<tr><td>${x.label}</td><td class="font-mono">${fmt(x.taxable)}</td><td class="font-mono font-semibold">${fmt(x.tax)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function updatePKCorp() {
+      const rate = +document.getElementById('pk-ct-type').value;
+      const turn = +document.getElementById('pk-ct-turn').value || 0;
+      const prof = +document.getElementById('pk-ct-prof').value || 0;
+      const normalTax = Math.max(0, prof) * rate;
+      const minTax = Math.max(0, turn) * 0.0125;
+      const superTax = (rate !== 0.42 && prof > 500000000) ? prof * 0.08 : 0;
+      const basePayable = Math.max(normalTax, minTax);
+      const total = basePayable + superTax;
+      const minApplied = minTax > normalTax;
+      document.getElementById('pk-ct-out').innerHTML = `
+        <div class="space-y-4">
+          ${minApplied ? `<div class="p-3 rounded-lg soft-warning text-xs"><strong>Minimum Tax (Sec 113) Triggered:</strong> 1.25% of turnover (${fmtPKR(minTax)}) exceeds normal corporate tax (${fmtPKR(normalTax)}). Excess may be carried forward under ITO 2001.</div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Normal Corporate Tax</div>
+              <div class="text-lg font-bold font-mono">${fmtPKR(normalTax)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">At ${Math.round(rate*100)}% rate</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Minimum Tax (1.25%)</div>
+              <div class="text-lg font-bold font-mono">${fmtPKR(minTax)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Sec 113 on turnover</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Total Payable</div>
+              <div class="text-lg font-bold font-mono text-[var(--primary)]">${fmtPKR(total)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${superTax ? 'Incl. 8% Super Tax' : 'No Super Tax'}</div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <strong>Reminder:</strong> Standard Pakistani companies must also check Alternative Corporate Tax (ACT, 17% of accounting profit under Sec 113C). Small companies require paid-up capital &amp; reserves ≤ PKR 50M, turnover ≤ PKR 250M, and ≤ 250 employees.
+          </div>
+        </div>`;
+    }
+
+    function renderTaxIN(body) {
+      if (state.taxMode === 'corporate') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h1 class="text-base font-bold">India Corporate &amp; GST 2.0 (FY 26–27)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Domestic company regimes + updated GST 5% / 18% / 40% slabs</p>
+              </div>
+              <div>
+                <label for="in-ct-regime" class="block text-xs text-[var(--muted-foreground)] mb-1">Company Tax Regime</label>
+                <select id="in-ct-regime" class="app-input app-select" onchange="updateINCorp()">
+                  <option value="0.22">Sec 115BAA — Concessional Domestic (22%)</option>
+                  <option value="0.15">Sec 115BAB — New Manufacturing (15%)</option>
+                  <option value="0.25">Turnover ≤ ₹400 Cr / 115BA (25%)</option>
+                  <option value="0.30">Standard Domestic Company (30%)</option>
+                </select>
+              </div>
+              <div>
+                <label for="in-ct-prof" class="block text-xs text-[var(--muted-foreground)] mb-1">Taxable Income (₹)</label>
+                <input id="in-ct-prof" type="number" value="15000000" min="0" step="500000" class="app-input font-mono" oninput="updateINCorp()" />
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Finance Act 2026: MAT reduced from 15% to <strong class="text-[var(--foreground)]">14%</strong>. GST 2.0 (eff. Sept 2025): <strong class="text-[var(--foreground)]">0% / 5% / 18% / 40%</strong> (12% &amp; 28% subsumed).</div>
+            </div>
+            <div class="card-surface p-5 lg:col-span-2" id="in-ct-out"></div>
+          </div>`;
+        updateINCorp();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-surface p-5 space-y-4">
+            <div>
+              <h1 class="text-base font-bold">India New vs Old Tax Regime</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">FY 2026–27 · Auto-computes Sec 87A rebate, marginal relief &amp; 4% cess</p>
+            </div>
+            <div>
+              <label for="in-gross" class="block text-xs text-[var(--muted-foreground)] mb-1">Annual Gross Income (₹)</label>
+              <input id="in-gross" type="number" value="1600000" min="0" step="50000" class="app-input font-mono" oninput="updateIN()" />
+            </div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input id="in-sal" type="checkbox" checked class="accent-[var(--primary)]" onchange="updateIN()" />
+              <span>Salaried / Pensioner (Std Ded: ₹75k New / ₹50k Old)</span>
+            </label>
+            <div>
+              <label for="in-ded" class="block text-xs text-[var(--muted-foreground)] mb-1">Old Regime Deductions (80C, 80D, HRA, etc.)</label>
+              <input id="in-ded" type="number" value="350000" min="0" step="25000" class="app-input font-mono" oninput="updateIN()" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[1200000, 1275000, 1800000, 3000000].map(v => `<button type="button" onclick="document.getElementById('in-gross').value=${v}; updateIN()" class="btn-ghost text-xs py-1 px-2">₹${(v/100000).toFixed(v%100000?2:0)}L</button>`).join('')}
+            </div>
+          </div>
+          <div class="card-surface p-5 lg:col-span-2 space-y-4" id="in-out"></div>
+        </div>`;
+      updateIN();
+    }
+
+    function updateIN() {
+      const gross = +document.getElementById('in-gross').value || 0;
+      const isSal = document.getElementById('in-sal').checked;
+      const ded = +document.getElementById('in-ded').value || 0;
+      const r = computeIndiaRegime(gross, isSal, ded);
+      const winLabel = r.winner === 'new' ? 'New Tax Regime' : 'Old Tax Regime';
+      document.getElementById('in-out').innerHTML = `
+        <div class="p-3 rounded-lg soft-success text-xs flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Recommended:</strong> ${winLabel} saves <strong>${fmtINR(r.savings)}</strong> per year on this income.</span>
+          <span class="font-mono font-semibold">4% H&amp;E Cess incl.</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-lg border ${r.winner==='new'?'border-[var(--primary)]':'border-[var(--card-border)]'} bg-[var(--background)] space-y-2">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold">New Regime (Default)</span>${r.winner==='new'?'<span class="text-xs px-2 py-0.5 rounded soft-primary font-semibold">Winner</span>':''}</div>
+            <div class="text-2xl font-bold font-mono">${fmtINR(r.newReg.total)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
+              <div>Taxable: ${fmtINR(r.newReg.taxable)}</div>
+              <div>Slab Tax: ${fmtINR(r.newReg.slabTax)} · 87A Rebate: −${fmtINR(r.newReg.rebate)}</div>
+              <div>Surcharge: ${fmtINR(r.newReg.surcharge)} · Cess: ${fmtINR(r.newReg.cess)}</div>
+              <div>Effective Rate: ${pct(r.newReg.eff)}</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-lg border ${r.winner==='old'?'border-[var(--primary)]':'border-[var(--card-border)]'} bg-[var(--background)] space-y-2">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold">Old Regime (&lt;60 yrs)</span>${r.winner==='old'?'<span class="text-xs px-2 py-0.5 rounded soft-primary font-semibold">Winner</span>':''}</div>
+            <div class="text-2xl font-bold font-mono">${fmtINR(r.oldReg.total)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
+              <div>Taxable: ${fmtINR(r.oldReg.taxable)} (ded. ${fmtINR(ded)})</div>
+              <div>Slab Tax: ${fmtINR(r.oldReg.slabTax)} · 87A Rebate: −${fmtINR(r.oldReg.rebate)}</div>
+              <div>Surcharge: ${fmtINR(r.oldReg.surcharge)} · Cess: ${fmtINR(r.oldReg.cess)}</div>
+              <div>Effective Rate: ${pct(r.oldReg.eff)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full table-clean">
+            <thead><tr><th>New Regime Slab (FY 26–27)</th><th>Slice</th><th>Tax</th></tr></thead>
+            <tbody>${r.newReg.rows.map(x => `<tr><td>${x.label}</td><td class="font-mono">${fmtINR(x.taxable)}</td><td class="font-mono font-semibold">${fmtINR(x.tax)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function updateINCorp() {
+      const rate = +document.getElementById('in-ct-regime').value;
+      const prof = +document.getElementById('in-ct-prof').value || 0;
+      const base = prof * rate;
+      let surRate = 0;
+      if (rate === 0.22 || rate === 0.15) surRate = 0.10;
+      else if (prof > 100000000) surRate = 0.12;
+      else if (prof > 10000000) surRate = 0.07;
+      const sur = base * surRate;
+      const cess = (base + sur) * 0.04;
+      const total = base + sur + cess;
+      const eff = prof > 0 ? total / prof * 100 : 0;
+      document.getElementById('in-ct-out').innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Base Income Tax (${Math.round(rate*100)}%)</div>
+              <div class="text-xl font-bold font-mono">${fmtINR(base)}</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Surcharge + 4% Cess</div>
+              <div class="text-xl font-bold font-mono">${fmtINR(sur + cess)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono">Sur: ${Math.round(surRate*100)}%</div>
+            </div>
+            <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Total Liability</div>
+              <div class="text-xl font-bold font-mono text-[var(--primary)]">${fmtINR(total)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono">Eff. ${pct(eff, 2)}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><strong>GST 5% (Merit)</strong><div class="text-[var(--muted-foreground)] mt-0.5">Packaged food, daily essentials, life-saving medicines</div></div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><strong>GST 18% (Standard)</strong><div class="text-[var(--muted-foreground)] mt-0.5">Most services, electronics, compact cars, durables</div></div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><strong>GST 40% (Luxury/Sin)</strong><div class="text-[var(--muted-foreground)] mt-0.5">Aerated drinks, tobacco, luxury cars, &gt;350cc bikes</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderTaxCompare(body) {
+      body.innerHTML = `
+        <div class="card-surface p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Cross-Border Tax Matrix (UK · US · PK · IN)</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Side-by-side statutory framework for international tax advisory &amp; exams</p>
+            </div>
+            <button type="button" onclick="window.print()" class="btn-ghost text-xs no-print">Print Summary</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full table-clean">
+              <thead><tr><th>Dimension</th><th>UK (HMRC 2026/27)</th><th>US (IRS 2026)</th><th>Pakistan (FBR TY 27)</th><th>India (FY 2026–27)</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">Tax Year</td><td>6 Apr – 5 Apr</td><td>1 Jan – 31 Dec</td><td>1 Jul – 30 Jun</td><td>1 Apr – 31 Mar</td></tr>
+                <tr><td class="font-semibold">Individual Top Rate</td><td class="font-mono">45% (&gt;£125,140)</td><td class="font-mono">37% (&gt;$640.6k sgl)</td><td class="font-mono">35% sal / 45% AOP</td><td class="font-mono">30% + sur + 4% cess</td></tr>
+                <tr><td class="font-semibold">Tax-Free Threshold</td><td class="font-mono">£12,570 PA</td><td class="font-mono">$16,100 Std (sgl)</td><td class="font-mono">PKR 600,000</td><td class="font-mono">₹12L (₹12.75L sal.)</td></tr>
+                <tr><td class="font-semibold">Standard Corporate</td><td class="font-mono">25% (19% ≤£50k)</td><td class="font-mono">21% Fed + State</td><td class="font-mono">29% (20% small, 42% bank)</td><td class="font-mono">22% (115BAA) / 30%</td></tr>
+                <tr><td class="font-semibold">Minimum / Alt Tax</td><td>Diverted Profits / Pillar 2</td><td>15% CAMT (&gt;$1B AFSI)</td><td>1.25% Turnover / 17% ACT</td><td>14% MAT (non-115BAA)</td></tr>
+                <tr><td class="font-semibold">Indirect Tax (VAT/GST)</td><td class="font-mono">20% (Thr. £90k)</td><td>State/Local (0%–10%+)</td><td class="font-mono">18% Federal GST</td><td class="font-mono">5% / 18% (40% luxury)</td></tr>
+                <tr><td class="font-semibold">Payroll Tax</td><td>8%/2% Emp; 15% Er NIC</td><td>6.2% SS + 1.45% Med</td><td>EOBI / Prov. SESSI</td><td>EPF / ESI / Prof. Tax</td></tr>
+                <tr><td class="font-semibold">Reporting Body</td><td>HMRC / Companies House</td><td>IRS / SEC / FinCEN</td><td>FBR (IRIS) / SECP</td><td>CBDT / GSTN / MCA</td></tr>
+                <tr><td class="font-semibold">Accounting Std</td><td>UK-IFRS / FRS 102</td><td>US GAAP (FASB)</td><td>IFRS / SECP Rules</td><td>Ind AS / AS (ICAI)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. GLOBAL AUDITING HUB
+    // =========================================================================
+    function renderAudit(el) {
+      const tabs = [
+        { id: 'materiality', label: 'Materiality & Opinion' },
+        { id: 'standards', label: 'Global Standards (ISA/PCAOB)' },
+        { id: 'checklist', label: 'Procedure Checklist' },
+      ];
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${tabs.map(t => `<button type="button" onclick="state.auditTab='${t.id}'; saveState(); renderAudit(document.getElementById('app-main'))"
+            class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.auditTab===t.id?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">${t.label}</button>`).join('')}
+        </div>
+        <div id="audit-body" class="space-y-4"></div>`;
+      const body = document.getElementById('audit-body');
+      if (state.auditTab === 'materiality') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h1 class="text-base font-bold">Materiality Calculator (ISA 320 / AS 2105)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Benchmark percentages aligned with Big 4 &amp; ACCA/ICAP/ICAI practice</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="aud-bench" class="block text-xs text-[var(--muted-foreground)] mb-1">Benchmark</label>
+                  <select id="aud-bench" class="app-input app-select" onchange="updateMateriality()">
+                    <option value="pbt">Profit Before Tax (5%)</option>
+                    <option value="rev">Revenue (0.5% – 1%)</option>
+                    <option value="assets">Total Assets (1% – 2%)</option>
+                    <option value="equity">Net Assets / Equity (2%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="aud-val" class="block text-xs text-[var(--muted-foreground)] mb-1">Benchmark Amount</label>
+                  <input id="aud-val" type="number" value="4000000" min="0" step="100000" class="app-input font-mono" oninput="updateMateriality()" />
+                </div>
+              </div>
+              <div>
+                <label for="aud-risk" class="block text-xs text-[var(--muted-foreground)] mb-1">Assessed Engagement Risk (Sets Performance Materiality)</label>
+                <select id="aud-risk" class="app-input app-select" onchange="updateMateriality()">
+                  <option value="0.75">Low Risk — 75% of Overall Materiality</option>
+                  <option value="0.65" selected>Normal / Moderate Risk — 65%</option>
+                  <option value="0.50">High Risk / First-Year Audit — 50%</option>
+                </select>
+              </div>
+              <div id="aud-mat-out" class="grid grid-cols-3 gap-2.5 pt-2"></div>
+            </div>
+
+            <div class="card-surface p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-bold">Audit Opinion Decision Solver (ISA 705)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Quickly verify the right audit report modification</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="op-issue" class="block text-xs text-[var(--muted-foreground)] mb-1">Nature of Matter</label>
+                  <select id="op-issue" class="app-input app-select" onchange="updateOpinion()">
+                    <option value="none">No material misstatement or scope limit</option>
+                    <option value="misstmt">Material Misstatement (disagreement)</option>
+                    <option value="scope">Inability to Obtain Evidence (scope limit)</option>
+                    <option value="gc_ok">Going Concern Uncertainty (properly disclosed)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="op-perv" class="block text-xs text-[var(--muted-foreground)] mb-1">Pervasiveness</label>
+                  <select id="op-perv" class="app-input app-select" onchange="updateOpinion()">
+                    <option value="mat">Material, NOT Pervasive</option>
+                    <option value="perv">Material AND Pervasive</option>
+                  </select>
+                </div>
+              </div>
+              <div id="aud-op-out"></div>
+            </div>
+          </div>`;
+        updateMateriality();
+        updateOpinion();
+      } else if (state.auditTab === 'standards') {
+        body.innerHTML = `
+          <div class="card-surface p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h1 class="text-base font-bold">Global Auditing Standards Reference</h1>
+              <input id="aud-search" type="text" placeholder="Filter ISA, PCAOB, CARO, ICAP..." class="app-input sm:w-64 text-xs" oninput="filterAuditStds(this.value)" />
+            </div>
+            <div id="aud-std-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>`;
+        filterAuditStds('');
+      } else {
+        body.innerHTML = `
+          <div class="card-surface p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h1 class="text-base font-bold">Engagement Substantive &amp; Fieldwork Checklist</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">Saved locally — track audit procedures during study or fieldwork</p>
+              </div>
+              <button type="button" onclick="state.checkedAudit={}; saveState(); renderAudit(document.getElementById('app-main'))" class="btn-ghost text-xs">Reset</button>
+            </div>
+            <div class="divide-y divide-[var(--card-border)]">
+              ${AUDIT_CHECKLIST.map(c => `
+                <label class="flex items-start gap-3 py-3 cursor-pointer">
+                  <input type="checkbox" ${state.checkedAudit[c.id]?'checked':''} onchange="state.checkedAudit['${c.id}']=this.checked; saveState(); updateSidebarProgress()" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
+                  <div class="min-w-0">
+                    <span class="text-xs font-semibold px-1.5 py-0.5 rounded soft-muted mr-1.5">${c.area}</span>
+                    <span class="text-sm text-[var(--foreground)] ${state.checkedAudit[c.id]?'line-through opacity-60':''}">${c.text}</span>
+                  </div>
+                </label>`).join('')}
+            </div>
+          </div>`;
+      }
+    }
+
+    function updateMateriality() {
+      const bench = document.getElementById('aud-bench').value;
+      const val = +document.getElementById('aud-val').value || 0;
+      const pmFactor = +document.getElementById('aud-risk').value;
+      const rateMap = { pbt: 0.05, rev: 0.01, assets: 0.015, equity: 0.02 };
+      const om = val * rateMap[bench];
+      const pm = om * pmFactor;
+      const ct = om * 0.05;
+      document.getElementById('aud-mat-out').innerHTML = `
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Overall (${rateMap[bench]*100}%)</div>
+          <div class="text-base font-bold font-mono text-[var(--primary)] mt-0.5">${fmt(om)}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Performance (${Math.round(pmFactor*100)}%)</div>
+          <div class="text-base font-bold font-mono mt-0.5">${fmt(pm)}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Trivial (5%)</div>
+          <div class="text-base font-bold font-mono mt-0.5">${fmt(ct)}</div>
+        </div>`;
+    }
+
+    function updateOpinion() {
+      const issue = document.getElementById('op-issue').value;
+      const perv = document.getElementById('op-perv').value;
+      let badge = 'Unmodified Opinion', cls = 'soft-success', desc = 'Financial statements give a true and fair view / present fairly in all material respects in accordance with the applicable framework.';
+      if (issue === 'gc_ok') {
+        badge = 'Unmodified + MURGC Section'; cls = 'soft-warning';
+        desc = 'Include a separate "Material Uncertainty Related to Going Concern" section (ISA 570) drawing attention to the disclosure note.';
+      } else if (issue === 'misstmt') {
+        if (perv === 'mat') { badge = 'Qualified Opinion ("Except for")'; cls = 'soft-warning'; desc = 'Material misstatement is confined to specific elements/accounts. Describe the financial effect in Basis for Qualified Opinion.'; }
+        else { badge = 'Adverse Opinion'; cls = 'soft-error'; desc = 'Financial statements as a whole do NOT present fairly / give a true and fair view due to pervasive misstatement.'; }
+      } else if (issue === 'scope') {
+        if (perv === 'mat') { badge = 'Qualified Opinion ("Except for")'; cls = 'soft-warning'; desc = 'Unable to obtain sufficient appropriate audit evidence on a material but non-pervasive balance (e.g., missed opening inventory count).'; }
+        else { badge = 'Disclaimer of Opinion'; cls = 'soft-error'; desc = 'Auditor does NOT express an opinion because possible effects of undetected misstatements could be both material and pervasive.'; }
+      }
+      document.getElementById('aud-op-out').innerHTML = `
+        <div class="p-4 rounded-lg ${cls} space-y-1.5">
+          <div class="text-sm font-bold">${badge}</div>
+          <div class="text-xs leading-relaxed opacity-90">${desc}</div>
+        </div>`;
+    }
+
+    function filterAuditStds(q) {
+      const needle = q.trim().toLowerCase();
+      const rows = AUDIT_STANDARDS.filter(s => !needle || (s.code + ' ' + s.region + ' ' + s.title + ' ' + s.focus).toLowerCase().includes(needle));
+      document.getElementById('aud-std-list').innerHTML = rows.map(s => `
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-[var(--primary)]">${s.code}</span>
+            <span class="text-xs px-2 py-0.5 rounded soft-muted">${s.region}</span>
+          </div>
+          <div class="text-sm font-semibold">${s.title}</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${s.focus}</p>
+        </div>`).join('') || `<p class="text-xs text-[var(--muted-foreground)] py-4">No standards match "${esc(q)}".</p>`;
+    }
+
+    // =========================================================================
+    // 4. FINANCIAL REPORTING & JOURNAL BUILDER
+    // =========================================================================
+    function renderReporting(el) {
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="state.reportingTab='matrix'; saveState(); renderReporting(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.reportingTab==='matrix'?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">IFRS vs US GAAP vs Ind AS vs FRS 102</button>
+          <button type="button" onclick="state.reportingTab='journal'; saveState(); renderReporting(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.reportingTab==='journal'?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">Double-Entry Journal Builder</button>
+        </div>
+        <div id="rep-body"></div>`;
+      const body = document.getElementById('rep-body');
+      if (state.reportingTab === 'matrix') {
+        body.innerHTML = `
+          <div class="card-surface p-5 space-y-3">
+            <div>
+              <h1 class="text-base font-bold">Global Financial Reporting Comparison Matrix</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Essential differences for ACCA SBR/FR, CPA FAR, ICAI FR, ICAP CFAP-1 &amp; ICAEW CR</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full table-clean">
+                <thead><tr><th>Topic &amp; Std</th><th>IFRS</th><th>US GAAP</th><th>Ind AS (India)</th><th>FRS 102 (UK 2026+)</th></tr></thead>
+                <tbody>
+                  ${REPORTING_MATRIX.map(r => `
+                    <tr>
+                      <td class="whitespace-nowrap"><div class="font-semibold">${r.topic}</div><div class="text-xs font-mono text-[var(--primary)]">${r.std}</div></td>
+                      <td>${r.ifrs}</td>
+                      <td>${r.usgaap}</td>
+                      <td>${r.indas}</td>
+                      <td>${r.frs102}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else {
+        renderJournalBuilder(body);
+      }
+    }
+
+    function renderJournalBuilder(body) {
+      const dr = state.journalEntries.reduce((s, r) => s + (+r.debit || 0), 0);
+      const cr = state.journalEntries.reduce((s, r) => s + (+r.credit || 0), 0);
+      const balanced = Math.abs(dr - cr) < 0.01 && dr > 0;
+      body.innerHTML = `
+        <div class="card-surface p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Interactive Double-Entry Journal Builder</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Draft, validate balance, or load IFRS presets — Assets = Liabilities + Equity</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${balanced ? 'soft-success' : 'soft-error'} font-mono">${balanced ? '✓ Balanced' : 'Diff: ' + fmt(Math.abs(dr - cr), 2)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${Object.entries(JOURNAL_PRESETS).map(([k, p]) => `<button type="button" onclick="loadJournalPreset('${k}')" class="btn-ghost text-xs py-1 px-2.5">${p.name}</button>`).join('')}
+          </div>
+          <div class="space-y-2">
+            ${state.journalEntries.map((row, idx) => `
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <input type="text" value="${esc(row.account)}" placeholder="Account name (e.g. Cash)" onchange="state.journalEntries[${idx}].account=this.value; saveState()" class="app-input col-span-12 sm:col-span-6 text-xs" />
+                <input type="number" value="${row.debit}" min="0" step="any" placeholder="Debit" onchange="state.journalEntries[${idx}].debit=+this.value||0; saveState(); renderJournalBuilder(document.getElementById('rep-body'))" class="app-input col-span-5 sm:col-span-2 font-mono text-xs" />
+                <input type="number" value="${row.credit}" min="0" step="any" placeholder="Credit" onchange="state.journalEntries[${idx}].credit=+this.value||0; saveState(); renderJournalBuilder(document.getElementById('rep-body'))" class="app-input col-span-5 sm:col-span-2 font-mono text-xs" />
+                <button type="button" onclick="state.journalEntries.splice(${idx},1); saveState(); renderJournalBuilder(document.getElementById('rep-body'))" class="btn-ghost col-span-2 text-xs py-1.5">Del</button>
+              </div>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--card-border)]">
+            <div class="flex gap-2">
+              <button type="button" onclick="state.journalEntries.push({account:'',debit:0,credit:0}); saveState(); renderJournalBuilder(document.getElementById('rep-body'))" class="btn-ghost text-xs">+ Add Line</button>
+              <button type="button" onclick="saveJournalToLog()" class="btn-primary text-xs">Save Entry</button>
+            </div>
+            <div class="flex gap-4 font-mono text-xs font-bold">
+              <span>DR: ${fmt(dr, 2)}</span>
+              <span>CR: ${fmt(cr, 2)}</span>
+            </div>
+          </div>
+          ${state.savedJournals.length ? `
+            <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold">Saved Journal Log (${state.savedJournals.length})</div>
+                <button type="button" onclick="state.savedJournals=[]; saveState(); renderJournalBuilder(document.getElementById('rep-body'))" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">Clear Log</button>
+              </div>
+              ${state.savedJournals.map(j => `
+                <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono space-y-0.5">
+                  <div class="text-[var(--muted-foreground)] font-sans mb-1">${j.date} · Total ${fmt(j.total, 2)}</div>
+                  ${j.lines.map(l => `<div class="flex justify-between gap-2"><span class="${l.credit>0?'pl-5':''}">${esc(l.account||'Account')}</span><span>${l.debit>0?'DR '+fmt(l.debit,2):'CR '+fmt(l.credit,2)}</span></div>`).join('')}
+                </div>`).join('')}
+            </div>` : ''}
+        </div>`;
+    }
+
+    function loadJournalPreset(k) {
+      state.journalEntries = JOURNAL_PRESETS[k].lines.map(l => ({ ...l }));
+      saveState();
+      renderJournalBuilder(document.getElementById('rep-body'));
+      showToast(`Loaded: ${JOURNAL_PRESETS[k].name}`);
+    }
+
+    function saveJournalToLog() {
+      const dr = state.journalEntries.reduce((s, r) => s + (+r.debit || 0), 0);
+      const cr = state.journalEntries.reduce((s, r) => s + (+r.credit || 0), 0);
+      if (dr <= 0 || Math.abs(dr - cr) >= 0.01) {
+        showToast('Entry must be balanced and > 0 before saving');
+        return;
+      }
+      state.savedJournals.unshift({ date: new Date().toLocaleDateString(), total: dr, lines: state.journalEntries.map(l => ({ ...l })) });
+      saveState();
+      renderJournalBuilder(document.getElementById('rep-body'));
+      showToast('Journal entry saved');
+    }
+
+    // =========================================================================
+    // 5. FINANCIAL MODELING & VALUATION
+    // =========================================================================
+    function renderModeling(el) {
+      const tabs = [
+        { id: 'dcf', label: '5-Yr DCF Valuation' },
+        { id: 'wacc', label: 'WACC & CAPM' },
+        { id: 'cvp', label: 'Ratios & Break-Even' },
+        { id: 'dep', label: 'Depreciation & Loan' },
+      ];
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${tabs.map(t => `<button type="button" onclick="state.modelingTab='${t.id}'; saveState(); renderModeling(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.modelingTab===t.id?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">${t.label}</button>`).join('')}
+        </div>
+        <div id="mod-body" class="space-y-4"></div>`;
+      const body = document.getElementById('mod-body');
+      if (state.modelingTab === 'dcf') renderDCF(body);
+      else if (state.modelingTab === 'wacc') renderWACC(body);
+      else if (state.modelingTab === 'cvp') renderCVP(body);
+      else renderDep(body);
+    }
+
+    function renderDCF(body) {
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-surface p-5 space-y-3">
+            <div>
+              <h1 class="text-base font-bold">5-Year DCF Valuation Model</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Unlevered Free Cash Flow (FCFF) with Gordon Growth Terminal Value</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div><label for="dcf-rev" class="text-[var(--muted-foreground)] block mb-1">Base Revenue ($M)</label><input id="dcf-rev" type="number" value="100" step="5" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-g" class="text-[var(--muted-foreground)] block mb-1">Rev Growth (%)</label><input id="dcf-g" type="number" value="12" step="0.5" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-ebit" class="text-[var(--muted-foreground)] block mb-1">EBIT Margin (%)</label><input id="dcf-ebit" type="number" value="22" step="0.5" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-tax" class="text-[var(--muted-foreground)] block mb-1">Tax Rate (%)</label><input id="dcf-tax" type="number" value="25" step="1" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-reinv" class="text-[var(--muted-foreground)] block mb-1">Net Reinv. (% rev)</label><input id="dcf-reinv" type="number" value="5" step="0.5" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-wacc" class="text-[var(--muted-foreground)] block mb-1">WACC (%)</label><input id="dcf-wacc" type="number" value="10" step="0.25" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-tg" class="text-[var(--muted-foreground)] block mb-1">Terminal g (%)</label><input id="dcf-tg" type="number" value="2.5" step="0.25" class="app-input font-mono" oninput="updateDCF()" /></div>
+              <div><label for="dcf-nd" class="text-[var(--muted-foreground)] block mb-1">Net Debt ($M)</label><input id="dcf-nd" type="number" value="40" step="5" class="app-input font-mono" oninput="updateDCF()" /></div>
+            </div>
+            <div><label for="dcf-sh" class="text-xs text-[var(--muted-foreground)] block mb-1">Diluted Shares (Millions)</label><input id="dcf-sh" type="number" value="10" min="0.1" step="0.5" class="app-input font-mono" oninput="updateDCF()" /></div>
+          </div>
+          <div class="card-surface p-5 lg:col-span-2 space-y-4" id="dcf-out"></div>
+        </div>`;
+      updateDCF();
+    }
+
+    function dcfEV(baseRev, g, ebitM, tax, reinv, wacc, tg) {
+      if (wacc <= tg) return { ev: 0, years: [], tv: 0, pvTV: 0, pvFCF: 0 };
+      let rev = baseRev, pvFCF = 0;
+      const years = [];
+      for (let y = 1; y <= 5; y++) {
+        rev = rev * (1 + g);
+        const ebit = rev * ebitM;
+        const nopat = ebit * (1 - tax);
+        const fcf = nopat - rev * reinv;
+        const pv = fcf / Math.pow(1 + wacc, y);
+        pvFCF += pv;
+        years.push({ y, rev, ebit, nopat, fcf, pv });
+      }
+      const tv = years[4].fcf * (1 + tg) / (wacc - tg);
+      const pvTV = tv / Math.pow(1 + wacc, 5);
+      return { ev: pvFCF + pvTV, pvFCF, tv, pvTV, years };
+    }
+
+    function updateDCF() {
+      const baseRev = +document.getElementById('dcf-rev').value || 0;
+      const g = (+document.getElementById('dcf-g').value || 0) / 100;
+      const ebitM = (+document.getElementById('dcf-ebit').value || 0) / 100;
+      const tax = (+document.getElementById('dcf-tax').value || 0) / 100;
+      const reinv = (+document.getElementById('dcf-reinv').value || 0) / 100;
+      const wacc = (+document.getElementById('dcf-wacc').value || 0) / 100;
+      const tg = (+document.getElementById('dcf-tg').value || 0) / 100;
+      const nd = +document.getElementById('dcf-nd').value || 0;
+      const sh = Math.max(0.01, +document.getElementById('dcf-sh').value || 1);
+      const out = document.getElementById('dcf-out');
+      if (wacc <= tg) {
+        out.innerHTML = `<div class="p-4 rounded-lg soft-error text-xs">WACC must be strictly greater than Terminal Growth Rate (g) for Gordon Growth Model convergence.</div>`;
+        return;
+      }
+      const d = dcfEV(baseRev, g, ebitM, tax, reinv, wacc, tg);
+      const eq = d.ev - nd;
+      const price = eq / sh;
+      const wSteps = [wacc - 0.01, wacc, wacc + 0.01];
+      const gSteps = [tg - 0.005, tg, tg + 0.005];
+      out.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]"><div class="text-xs text-[var(--muted-foreground)]">Enterprise Value</div><div class="text-lg font-bold font-mono">$${fmt(d.ev,1)}M</div></div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]"><div class="text-xs text-[var(--muted-foreground)]">Equity Value</div><div class="text-lg font-bold font-mono">$${fmt(eq,1)}M</div></div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]"><div class="text-xs text-[var(--muted-foreground)]">Implied Price</div><div class="text-lg font-bold font-mono text-[var(--primary)]">$${fmt(price,2)}</div></div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]"><div class="text-xs text-[var(--muted-foreground)]">TV Share of EV</div><div class="text-lg font-bold font-mono">${pct(d.pvTV/d.ev*100)}</div></div>
+        </div>
+        ${svgBarChart(d.years.map(x => ({ label: 'Y'+x.y, value: x.pv, display: '$'+fmt(x.pv,1)+'M', color: 'var(--chart-1)' })), { height: 155, aria: 'Discounted FCF Years 1 to 5' })}
+        <div class="overflow-x-auto">
+          <table class="w-full table-clean">
+            <thead><tr><th>$M</th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>Year 4</th><th>Year 5</th></tr></thead>
+            <tbody>
+              <tr><td class="font-medium">Revenue</td>${d.years.map(x=>`<td class="font-mono">${fmt(x.rev,1)}</td>`).join('')}</tr>
+              <tr><td class="font-medium">NOPAT</td>${d.years.map(x=>`<td class="font-mono">${fmt(x.nopat,1)}</td>`).join('')}</tr>
+              <tr><td class="font-semibold">FCFF</td>${d.years.map(x=>`<td class="font-mono font-semibold">${fmt(x.fcf,1)}</td>`).join('')}</tr>
+              <tr><td class="text-[var(--primary)] font-semibold">PV of FCFF</td>${d.years.map(x=>`<td class="font-mono text-[var(--primary)]">${fmt(x.pv,1)}</td>`).join('')}</tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="text-xs font-bold mb-1.5">Sensitivity Matrix — Implied Share Price (WACC vs Terminal g)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full table-clean">
+              <thead><tr><th>WACC \ g</th>${gSteps.map(gs=>`<th class="font-mono">${pct(gs*100,2)}</th>`).join('')}</tr></thead>
+              <tbody>${wSteps.map((ws, wi) => `<tr><td class="font-mono font-semibold">${pct(ws*100,2)}</td>${gSteps.map((gs, gi) => {
+                const res = dcfEV(baseRev, g, ebitM, tax, reinv, ws, gs);
+                const sp = (res.ev - nd) / sh;
+                const center = wi===1 && gi===1;
+                return `<td class="font-mono ${center?'soft-primary font-bold':''}">${res.ev>0?'$'+fmt(sp,2):'—'}</td>`;
+              }).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderWACC(body) {
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card-surface p-5 space-y-3">
+            <h1 class="text-base font-bold">WACC &amp; CAPM Cost of Capital Calculator</h1>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div><label for="w-rf" class="text-[var(--muted-foreground)] block mb-1">Risk-Free Rate (%)</label><input id="w-rf" type="number" value="4.2" step="0.1" class="app-input font-mono" oninput="updateWACC()" /></div>
+              <div><label for="w-beta" class="text-[var(--muted-foreground)] block mb-1">Levered Beta (β)</label><input id="w-beta" type="number" value="1.15" step="0.05" class="app-input font-mono" oninput="updateWACC()" /></div>
+              <div><label for="w-erp" class="text-[var(--muted-foreground)] block mb-1">Equity Risk Premium (%)</label><input id="w-erp" type="number" value="5.5" step="0.1" class="app-input font-mono" oninput="updateWACC()" /></div>
+              <div><label for="w-kd" class="text-[var(--muted-foreground)] block mb-1">Pre-Tax Cost of Debt (%)</label><input id="w-kd" type="number" value="6.0" step="0.1" class="app-input font-mono" oninput="updateWACC()" /></div>
+              <div><label for="w-tax" class="text-[var(--muted-foreground)] block mb-1">Corp Tax Rate (%)</label><input id="w-tax" type="number" value="25" step="0.5" class="app-input font-mono" oninput="updateWACC()" /></div>
+              <div><label for="w-we" class="text-[var(--muted-foreground)] block mb-1">Equity Weight E/(E+D) (%)</label><input id="w-we" type="number" value="70" min="0" max="100" step="1" class="app-input font-mono" oninput="updateWACC()" /></div>
+            </div>
+          </div>
+          <div class="card-surface p-5 space-y-4" id="wacc-out"></div>
+        </div>`;
+      updateWACC();
+    }
+
+    function updateWACC() {
+      const rf = +document.getElementById('w-rf').value || 0;
+      const beta = +document.getElementById('w-beta').value || 0;
+      const erp = +document.getElementById('w-erp').value || 0;
+      const kd = +document.getElementById('w-kd').value || 0;
+      const tax = (+document.getElementById('w-tax').value || 0) / 100;
+      const we = Math.min(100, Math.max(0, +document.getElementById('w-we').value || 0)) / 100;
+      const wd = 1 - we;
+      const ke = rf + beta * erp;
+      const kdAfter = kd * (1 - tax);
+      const wacc = we * ke + wd * kdAfter;
+      document.getElementById('wacc-out').innerHTML = `
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Cost of Equity (Ke)</div><div class="text-xl font-bold font-mono">${pct(ke,2)}</div></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">After-Tax Debt</div><div class="text-xl font-bold font-mono">${pct(kdAfter,2)}</div></div>
+          <div class="p-3 rounded-lg soft-primary"><div class="text-xs">WACC</div><div class="text-xl font-bold font-mono">${pct(wacc,2)}</div></div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono space-y-1">
+          <div>Ke = Rf + β(ERP) = ${rf}% + ${beta} × ${erp}% = <strong>${pct(ke,2)}</strong></div>
+          <div>Kd(net) = Kd(1−T) = ${kd}% × (1−${tax.toFixed(2)}) = <strong>${pct(kdAfter,2)}</strong></div>
+          <div>WACC = (${Math.round(we*100)}% × ${pct(ke,2)}) + (${Math.round(wd*100)}% × ${pct(kdAfter,2)}) = <strong>${pct(wacc,2)}</strong></div>
+        </div>`;
+    }
+
+    function renderCVP(body) {
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card-surface p-5 space-y-3">
+            <h1 class="text-base font-bold">Break-Even / CVP Analysis</h1>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div><label for="cvp-fc" class="text-[var(--muted-foreground)] block mb-1">Fixed Costs ($)</label><input id="cvp-fc" type="number" value="180000" step="5000" class="app-input font-mono" oninput="updateCVP()" /></div>
+              <div><label for="cvp-p" class="text-[var(--muted-foreground)] block mb-1">Unit Selling Price ($)</label><input id="cvp-p" type="number" value="120" step="5" class="app-input font-mono" oninput="updateCVP()" /></div>
+              <div><label for="cvp-vc" class="text-[var(--muted-foreground)] block mb-1">Unit Variable Cost ($)</label><input id="cvp-vc" type="number" value="72" step="2" class="app-input font-mono" oninput="updateCVP()" /></div>
+              <div><label for="cvp-u" class="text-[var(--muted-foreground)] block mb-1">Forecast Units Sold</label><input id="cvp-u" type="number" value="5000" step="100" class="app-input font-mono" oninput="updateCVP()" /></div>
+            </div>
+            <div id="cvp-out" class="pt-2 space-y-3"></div>
+          </div>
+
+          <div class="card-surface p-5 space-y-3">
+            <h2 class="text-base font-bold">Key Financial Ratios Reference</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full table-clean">
+                <thead><tr><th>Ratio</th><th>Formula</th><th>Signal</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-semibold">Current Ratio</td><td class="font-mono">CA / CL</td><td>Short-term liquidity (1.5–2.0x typical)</td></tr>
+                  <tr><td class="font-semibold">Quick Ratio</td><td class="font-mono">(CA − Inv) / CL</td><td>Acid-test liquidity (≥1.0x)</td></tr>
+                  <tr><td class="font-semibold">ROCE</td><td class="font-mono">EBIT / (TA − CL)</td><td>Return on long-term capital</td></tr>
+                  <tr><td class="font-semibold">ROE</td><td class="font-mono">Net Income / Equity</td><td>DuPont: Margin × Turnover × Leverage</td></tr>
+                  <tr><td class="font-semibold">Interest Cover</td><td class="font-mono">EBIT / Finance Cost</td><td>Debt service safety (&gt;3x healthy)</td></tr>
+                  <tr><td class="font-semibold">Cash Conversion</td><td class="font-mono">DSO + DIO − DPO</td><td>Days working capital tied up</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+      updateCVP();
+    }
+
+    function updateCVP() {
+      const fc = +document.getElementById('cvp-fc').value || 0;
+      const p = +document.getElementById('cvp-p').value || 0;
+      const vc = +document.getElementById('cvp-vc').value || 0;
+      const u = +document.getElementById('cvp-u').value || 0;
+      const cm = p - vc;
+      if (cm <= 0) {
+        document.getElementById('cvp-out').innerHTML = `<div class="p-3 rounded-lg soft-error text-xs">Unit Selling Price must exceed Unit Variable Cost to generate positive Contribution Margin.</div>`;
+        return;
+      }
+      const beUnits = Math.ceil(fc / cm);
+      const beRev = beUnits * p;
+      const mosUnits = u - beUnits;
+      const mosPct = u > 0 ? (mosUnits / u) * 100 : 0;
+      const profit = u * cm - fc;
+      document.getElementById('cvp-out').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">CM / Unit</div><div class="text-base font-bold font-mono">$${fmt(cm,2)}</div><div class="text-xs text-[var(--muted-foreground)]">${pct(cm/p*100)}</div></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Break-Even</div><div class="text-base font-bold font-mono">${fmt(beUnits)} u</div><div class="text-xs text-[var(--muted-foreground)] font-mono">$${fmt(beRev)}</div></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Margin of Safety</div><div class="text-base font-bold font-mono ${mosPct>=0?'text-[var(--success)]':'text-[var(--error)]'}">${pct(mosPct)}</div><div class="text-xs text-[var(--muted-foreground)] font-mono">${fmt(mosUnits)} u</div></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Forecast Profit</div><div class="text-base font-bold font-mono ${profit>=0?'text-[var(--success)]':'text-[var(--error)]'}">$${fmt(profit)}</div></div>
+        </div>`;
+    }
+
+    function renderDep(body) {
+      body.innerHTML = `
+        <div class="card-surface p-5 space-y-4">
+          <h1 class="text-base font-bold">Depreciation Schedule (Straight-Line vs Reducing Balance / WDV)</h1>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div><label for="dep-cost" class="text-[var(--muted-foreground)] block mb-1">Asset Cost</label><input id="dep-cost" type="number" value="50000" step="1000" class="app-input font-mono" oninput="updateDep()" /></div>
+            <div><label for="dep-res" class="text-[var(--muted-foreground)] block mb-1">Residual Value</label><input id="dep-res" type="number" value="5000" step="500" class="app-input font-mono" oninput="updateDep()" /></div>
+            <div><label for="dep-life" class="text-[var(--muted-foreground)] block mb-1">Useful Life (Yrs)</label><input id="dep-life" type="number" value="5" min="1" max="15" class="app-input font-mono" oninput="updateDep()" /></div>
+            <div><label for="dep-rate" class="text-[var(--muted-foreground)] block mb-1">WDV Rate (%)</label><input id="dep-rate" type="number" value="35" min="1" max="80" class="app-input font-mono" oninput="updateDep()" /></div>
+          </div>
+          <div id="dep-out" class="overflow-x-auto"></div>
+        </div>`;
+      updateDep();
+    }
+
+    function updateDep() {
+      const cost = +document.getElementById('dep-cost').value || 0;
+      const res = +document.getElementById('dep-res').value || 0;
+      const life = Math.max(1, Math.min(15, Math.round(+document.getElementById('dep-life').value || 5)));
+      const rate = (+document.getElementById('dep-rate').value || 0) / 100;
+      const slAnn = Math.max(0, cost - res) / life;
+      let slNBV = cost, rbNBV = cost;
+      const rows = [];
+      for (let y = 1; y <= life; y++) {
+        slNBV = Math.max(res, slNBV - slAnn);
+        const rbChg = Math.min(Math.max(0, rbNBV - res), rbNBV * rate);
+        rbNBV -= rbChg;
+        rows.push(`<tr><td class="font-medium">Year ${y}</td><td class="font-mono">${fmt(slAnn,2)}</td><td class="font-mono">${fmt(slNBV,2)}</td><td class="font-mono">${fmt(rbChg,2)}</td><td class="font-mono">${fmt(rbNBV,2)}</td></tr>`);
+      }
+      document.getElementById('dep-out').innerHTML = `
+        <table class="w-full table-clean">
+          <thead><tr><th>Year</th><th>SL Charge</th><th>SL Carrying Amt</th><th>WDV Charge (${Math.round(rate*100)}%)</th><th>WDV Carrying Amt</th></tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>`;
+    }
+
+    // =========================================================================
+    // 6. STUDY CENTER (ROADMAPS, QUIZ, FLASHCARDS)
+    // =========================================================================
+    let quizIdx = 0, quizSelected = null;
+    let cardIdx = 0, cardFlipped = false;
+
+    function renderStudy(el) {
+      const tabs = [
+        { id: 'roadmap', label: 'Qualification Roadmaps' },
+        { id: 'quiz', label: 'Exam Practice Quiz' },
+        { id: 'cards', label: 'Flashcards' },
+      ];
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${tabs.map(t => `<button type="button" onclick="state.studyTab='${t.id}'; saveState(); renderStudy(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.studyTab===t.id?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">${t.label}</button>`).join('')}
+        </div>
+        <div id="study-body"></div>`;
+      const body = document.getElementById('study-body');
+      if (state.studyTab === 'roadmap') {
+        const keys = state.qualification !== 'ALL' && SYLLABUS_DATA[state.qualification] ? [state.qualification, ...Object.keys(SYLLABUS_DATA).filter(k => k !== state.qualification)] : Object.keys(SYLLABUS_DATA);
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${keys.map(k => {
+          const g = SYLLABUS_DATA[k];
+          const done = g.items.filter(i => state.checkedSyllabus[i.id]).length;
+          return `
+            <div class="card-surface p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold">${g.title}</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">${g.desc}</p>
+                </div>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded soft-primary shrink-0">${done}/${g.items.length}</span>
+              </div>
+              <div class="divide-y divide-[var(--card-border)]">
+                ${g.items.map(it => `
+                  <label class="flex items-center gap-2.5 py-2 cursor-pointer text-xs">
+                    <input type="checkbox" ${state.checkedSyllabus[it.id]?'checked':''} onchange="state.checkedSyllabus['${it.id}']=this.checked; saveState(); renderStudy(document.getElementById('app-main')); updateSidebarProgress()" class="accent-[var(--primary)] w-3.5 h-3.5 shrink-0" />
+                    <span class="flex-1 ${state.checkedSyllabus[it.id]?'line-through opacity-60':''}">${it.name}</span>
+                    <span class="text-[var(--muted-foreground)] shrink-0">${it.tier}</span>
+                  </label>`).join('')}
+              </div>
+            </div>`;
+        }).join('')}</div>`;
+      } else if (state.studyTab === 'quiz') {
+        renderQuiz(body);
+      } else {
+        renderFlashcards(body);
+      }
+    }
+
+    function renderQuiz(body) {
+      const q = QUIZ_QUESTIONS[quizIdx % QUIZ_QUESTIONS.length];
+      body.innerHTML = `
+        <div class="card-surface p-5 sm:p-6 max-w-3xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded soft-primary">${q.topic}</span>
+              <span class="text-xs text-[var(--muted-foreground)] font-mono">Q ${(quizIdx % QUIZ_QUESTIONS.length)+1} / ${QUIZ_QUESTIONS.length}</span>
+            </div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">Score: <strong class="text-[var(--foreground)]">${state.quizStats.correct}/${state.quizStats.answered}</strong></div>
+          </div>
+          <h2 class="text-base font-bold leading-snug">${q.q}</h2>
+          <div class="space-y-2">
+            ${q.options.map((opt, i) => {
+              let cls = 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]';
+              if (quizSelected !== null) {
+                if (i === q.ans) cls = 'border-[var(--success)] soft-success font-semibold';
+                else if (i === quizSelected) cls = 'border-[var(--error)] soft-error';
+              }
+              return `<button type="button" ${quizSelected!==null?'disabled':''} onclick="answerQuiz(${i})" class="w-full text-left p-3 rounded-lg border text-sm transition-colors cursor-pointer ${cls}">${String.fromCharCode(65+i)}. ${opt}</button>`;
+            }).join('')}
+          </div>
+          ${quizSelected !== null ? `<div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs leading-relaxed"><strong>Explanation:</strong> ${q.exp}</div>` : ''}
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="state.quizStats={answered:0,correct:0}; saveState(); renderQuiz(document.getElementById('study-body'))" class="btn-ghost text-xs">Reset Score</button>
+            <button type="button" onclick="quizIdx++; quizSelected=null; renderQuiz(document.getElementById('study-body'))" class="btn-primary text-xs">Next Question →</button>
+          </div>
+        </div>`;
+    }
+
+    function answerQuiz(choice) {
+      const q = QUIZ_QUESTIONS[quizIdx % QUIZ_QUESTIONS.length];
+      quizSelected = choice;
+      state.quizStats.answered++;
+      if (choice === q.ans) state.quizStats.correct++;
+      saveState();
+      renderQuiz(document.getElementById('study-body'));
+    }
+
+    function renderFlashcards(body) {
+      const c = FLASHCARDS[cardIdx % FLASHCARDS.length];
+      const mastered = !!state.masteredCards[c.id];
+      body.innerHTML = `
+        <div class="max-w-2xl space-y-4">
+          <button type="button" onclick="cardFlipped=!cardFlipped; renderFlashcards(document.getElementById('study-body'))" class="card-surface w-full p-6 sm:p-8 text-left space-y-4 min-h-[220px] flex flex-col justify-between cursor-pointer hover:border-[var(--primary)] transition-colors">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold px-2 py-0.5 rounded soft-primary">${c.topic}</span>
+              <span class="text-[var(--muted-foreground)] font-mono">${(cardIdx%FLASHCARDS.length)+1} / ${FLASHCARDS.length} · ${cardFlipped?'ANSWER':'TAP TO FLIP'}</span>
+            </div>
+            <div class="text-base sm:text-lg font-semibold leading-relaxed whitespace-pre-line">${cardFlipped ? c.back : c.front}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${mastered ? '✓ Marked Mastered' : 'Click card to reveal/hide answer'}</div>
+          </button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button type="button" onclick="cardIdx=(cardIdx-1+FLASHCARDS.length)%FLASHCARDS.length; cardFlipped=false; renderFlashcards(document.getElementById('study-body'))" class="btn-ghost text-xs">← Prev</button>
+              <button type="button" onclick="cardIdx=(cardIdx+1)%FLASHCARDS.length; cardFlipped=false; renderFlashcards(document.getElementById('study-body'))" class="btn-ghost text-xs">Next →</button>
+            </div>
+            <button type="button" onclick="state.masteredCards['${c.id}']=!state.masteredCards['${c.id}']; saveState(); updateSidebarProgress(); renderFlashcards(document.getElementById('study-body'))" class="btn-primary text-xs">${mastered ? 'Unmark Mastered' : 'Mark Mastered'}</button>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 7. PRINCIPLES, GLOSSARY & CONCEPTS
+    // =========================================================================
+    function renderPrinciples(el) {
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="state.principlesTab='concepts'; saveState(); renderPrinciples(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.principlesTab==='concepts'?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">Accounting Principles</button>
+          <button type="button" onclick="state.principlesTab='glossary'; saveState(); renderPrinciples(document.getElementById('app-main'))" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${state.principlesTab==='glossary'?'tab-pill-active':'card-surface text-[var(--muted-foreground)]'}">A–Z Tax &amp; Audit Glossary</button>
+        </div>
+        <div id="prin-body"></div>`;
+      const body = document.getElementById('prin-body');
+      if (state.principlesTab === 'concepts') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${PRINCIPLES.map(p => `
+              <div class="card-surface p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-bold">${p.name}</h2>
+                  <span class="text-xs px-2 py-0.5 rounded soft-muted">${p.cat}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${p.def}</p>
+                <div class="text-xs pt-2 border-t border-[var(--card-border)]"><strong class="text-[var(--primary)]">Example:</strong> ${p.ex}</div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="card-surface p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h1 class="text-base font-bold">Global Accounting &amp; Tax Glossary</h1>
+              <input id="glos-search" type="text" placeholder="Filter terms..." class="app-input sm:w-64 text-xs" oninput="filterGlossary(this.value)" />
+            </div>
+            <div id="glos-list" class="divide-y divide-[var(--card-border)]"></div>
+          </div>`;
+        filterGlossary('');
+      }
+    }
+
+    function filterGlossary(q) {
+      const needle = q.trim().toLowerCase();
+      const rows = GLOSSARY.filter(g => !needle || (g.term + ' ' + g.region + ' ' + g.def).toLowerCase().includes(needle));
+      document.getElementById('glos-list').innerHTML = rows.map(g => `
+        <div class="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div class="sm:w-56 shrink-0"><span class="text-sm font-semibold">${g.term}</span> <span class="text-xs px-1.5 py-0.5 rounded soft-muted ml-1">${g.region}</span></div>
+          <div class="text-xs text-[var(--muted-foreground)] flex-1">${g.def}</div>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // GLOBAL SEARCH & QUICK CALC
+    // =========================================================================
+    function openGlobalSearch() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const inp = document.getElementById('global-search-input');
+      inp.value = '';
+      inp.focus();
+      runGlobalSearch('');
+    }
+    function closeGlobalSearch() { document.getElementById('search-modal').classList.add('hidden'); }
+    function runGlobalSearch(q) {
+      const n = q.trim().toLowerCase();
+      const pool = [
+        ...AUDIT_STANDARDS.map(s => ({ title: `${s.code} — ${s.title}`, desc: s.focus, tag: 'Audit', go: () => navigate('audit', 'standards') })),
+        ...REPORTING_MATRIX.map(r => ({ title: `${r.topic} (${r.std})`, desc: r.ifrs, tag: 'Reporting', go: () => navigate('reporting', 'matrix') })),
+        ...PRINCIPLES.map(p => ({ title: p.name, desc: p.def, tag: 'Principle', go: () => navigate('principles', 'concepts') })),
+        ...GLOSSARY.map(g => ({ title: `${g.term} [${g.region}]`, desc: g.def, tag: 'Glossary', go: () => navigate('principles', 'glossary') })),
+      ];
+      const matches = (n ? pool.filter(x => (x.title + ' ' + x.desc + ' ' + x.tag).toLowerCase().includes(n)) : pool).slice(0, 12);
+      window._searchHits = matches;
+      document.getElementById('global-search-results').innerHTML = matches.map((m, i) => `
+        <button type="button" onclick="window._searchHits[${i}].go(); closeGlobalSearch()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[var(--background)] flex items-start justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${esc(m.title)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(m.desc)}</div>
+          </div>
+          <span class="text-xs px-1.5 py-0.5 rounded soft-primary shrink-0">${m.tag}</span>
+        </button>`).join('') || `<div class="p-4 text-xs text-[var(--muted-foreground)]">No matches found.</div>`;
+    }
+
+    function openQuickCalcDrawer() {
+      document.getElementById('quick-calc-modal').classList.remove('hidden');
+      computeQuickCalc();
+    }
+    function closeQuickCalcDrawer() { document.getElementById('quick-calc-modal').classList.add('hidden'); }
+    function computeQuickCalc() {
+      const amt = +document.getElementById('qc-amount').value || 0;
+      const rate = (+document.getElementById('qc-rate').value || 0) / 100;
+      document.getElementById('qc-add-gross').textContent = fmt(amt * (1 + rate), 2);
+      document.getElementById('qc-add-tax').textContent = 'Tax: ' + fmt(amt * rate, 2);
+      const net = amt / (1 + rate);
+      document.getElementById('qc-strip-net').textContent = fmt(net, 2);
+      document.getElementById('qc-strip-tax').textContent = 'Tax: ' + fmt(amt - net, 2);
+      const cost = +document.getElementById('qc-cost').value || 0;
+      const price = +document.getElementById('qc-price').value || 0;
+      const profit = price - cost;
+      document.getElementById('qc-markup').textContent = 'Markup: ' + (cost > 0 ? pct(profit / cost * 100) : '—');
+      document.getElementById('qc-margin').textContent = 'Margin: ' + (price > 0 ? pct(profit / price * 100) : '—');
+      document.getElementById('qc-profit').textContent = 'Profit: ' + fmt(profit, 2);
+    }
+
+    function updateSidebarProgress() {
+      const doneSyl = Object.values(state.checkedSyllabus).filter(Boolean).length;
+      const totalSyl = Object.values(SYLLABUS_DATA).reduce((s, g) => s + g.items.length, 0);
+      const doneCards = Object.values(state.masteredCards).filter(Boolean).length;
+      const doneAudit = Object.values(state.checkedAudit).filter(Boolean).length;
+      const total = totalSyl + FLASHCARDS.length + AUDIT_CHECKLIST.length;
+      const p = total > 0 ? Math.round((doneSyl + doneCards + doneAudit) / total * 100) : 0;
+      document.getElementById('sidebar-progress-text').textContent = p + '%';
+      document.getElementById('sidebar-progress-bar').style.width = p + '%';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeGlobalSearch(); closeQuickCalcDrawer(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openGlobalSearch(); }
+    });
+
+    // Init
+    renderNav();
+    renderView();
+  
+    function syncThemeIcons() {
+      const dark = document.documentElement.classList.contains('dark');
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', !dark);
+        moon.classList.toggle('hidden', dark);
+      }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0b1120' : '#1d4ed8');
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('ledgeratlas_theme', dark ? 'dark' : 'light'); } catch {}
+      syncThemeIcons();
+      showToast(dark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+    syncThemeIcons();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
