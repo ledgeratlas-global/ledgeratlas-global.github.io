@@ -243,7 +243,7 @@
         <select id="qual-select-desktop" class="app-input app-select text-xs py-1.5" onchange="setQualification(this.value)">
           <option value="ALL">All Qualifications</option>
           <option value="ACCA">ACCA (Global)</option>
-          <option value="ICAP">ICAP / CA Pakistan</option>
+          <option value="ICAP">ICAP / CA </option>
           <option value="ICAI">ICAI / CA India</option>
           <option value="ICAEW">ICAEW (UK)</option>
           <option value="CPA">CPA (US)</option>
@@ -305,7 +305,7 @@
         <noscript>
           <section class="card-surface p-5 sm:p-6 space-y-3">
             <h1 class="text-2xl font-bold">Global Accounting, Tax, Audit and Financial Modelling Tools</h1>
-            <p>LedgerAtlas provides educational accounting and finance resources, including tax calculators for the UK, United States, Pakistan and India, auditing references, IFRS and US GAAP comparisons, DCF and WACC modelling tools, and exam practice for accounting qualifications.</p>
+            <p>LedgerAtlas provides educational accounting and finance resources, including tax calculators for the UK, United States,  and India, auditing references, IFRS and US GAAP comparisons, DCF and WACC modelling tools, and exam practice for accounting qualifications.</p>
             <p>Enable JavaScript to use the interactive calculators, study tools and workbench.</p>
             <p>Tax calculations are estimates for education and planning. Check current rules with the relevant tax authority or a qualified professional before relying on a result.</p>
           </section>
@@ -2600,9 +2600,15 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openGlobalSearch(); }
     });
 
-    // Init
-    renderNav();
-    renderView();
+   // Init
+const params = new URLSearchParams(window.location.search);
+if (params.get('view') === 'tax' && params.get('taxTab') === 'pk') {
+  state.view = 'tax';
+  state.taxTab = 'pk';
+  saveState();
+}
+renderNav();
+renderView();
   
     function syncThemeIcons() {
       const dark = document.documentElement.classList.contains('dark');
@@ -2633,7 +2639,7 @@
 <div style="text-align:center; padding:20px; margin:20px;">
   <h2>Pakistan Tax Calculator</h2>
   <p>Calculate your Pakistan income tax online.</p>
-  <a href="/pakistan-tax-calculator.html">
+  <a href="/?view=tax&taxTab=pk">
     Open Pakistan Tax Calculator
   </a>
 </div>
